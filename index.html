@@ -1115,7 +1115,7 @@ const DOORS = [
     x: "Am Nordpol herrscht Chaos. In der Werkstatt liegt nur ein Zettel: „Bin mal weg. Wer mich findet, bekommt das schönste Geschenk. Euer W.“ Dein Elfen-Kompass führt dich nach Luanda in Angola, wo es im Dezember heiß ist. An der Uferpromenade hängen Lichterketten in den Palmen, und auf dem Minigolfplatz steht eine Tafel mit seinem Spielstand: Er hat alle Bahnen vor dir gespielt. Brauchst du höchstens so viele Schläge wie er, findest du seine nächste Spur.",
     fact: "Luanda ist die Hauptstadt von Angola, direkt an der Atlantikküste.",
     escape: "Dein letzter Ball fällt ins Loch, da tutet es am Hafen. Ganz oben auf einem Containerschiff, das gerade ablegt, winkt jemand mit weißem Bart und wirft dir eine Schokolade zu. Auf dem Papier steht ein Buchstabe.",
-    game: { type: "golfworld", world: "lu1", title: "Minigolf in Luanda", worldTitle: "Luanda", maxOver: 0 },
+    game: { type: "golfworld", world: "lu1", title: "Minigolf in Luanda", worldTitle: "Luanda", maxOver: 0, theme: { flagFn: "angola" } },
     oldGame: { type: "photo", images: ["lu1", "lu2", "lu3"], q: "In welchem Land ist der Weihnachtsmann?", answers: ["angola"],
       jokers: [["Kontinent", "Afrika"], ["Sprache", "Portugiesisch"], ["Flagge", "flag_ao"]],
       options: ["Mosambik", "Angola", "Brasilien", "Kap Verde"], answer: 1 } },
@@ -1123,7 +1123,7 @@ const DOORS = [
     x: "Der Kompass springt ans andere Ende der Welt, nach Ostgrönland. Mitten in der Polarnacht leuchten die bunten Häuser von Ittoqqortoormiit, und auf dem Eisberg vor dem Dorf hat jemand eine Minigolfbahn gebaut. Der Weihnachtsmann fordert dich zum Duell auf dem Eis: Auf der Tafel steht sein Spielstand, daneben liegt eine Schokolade für den Sieger. Brauchst du höchstens so viele Schläge wie er, gehört sie dir.",
     fact: "Einer der abgelegensten Orte der Welt. Schiffe kommen nur ein paar Wochen im Sommer durchs Eis.",
     escape: "Dein letzter Ball fällt ins Loch, da klingeln oben am Gipfel Glöckchen. Der Weihnachtsmann hebt mit seinen Rentieren ab, aber die Schokolade bleibt im Schnee liegen. Auf der Rückseite steht ein Buchstabe.",
-    game: { type: "golfworld", world: "it1", title: "Minigolf in Grönland", worldTitle: "Grönland", maxOver: 0 },
+    game: { type: "golfworld", world: "it1", title: "Minigolf in Grönland", worldTitle: "Grönland", maxOver: 0, theme: { flagFn: "greenland" } },
     oldGame: { type: "runner", theme: "ice", seconds: 45, intro: "Wische nach links und rechts, um die Spur zu wechseln, nach oben, um über rot-weiße Zuckerstangen-Sperren zu springen, und nach unten, um unter Weihnachtsbannern durchzurutschen. Geschenkeschlitten musst du ausweichen, außer sie haben eine Rampe: Dann kannst du über die Dächer laufen. Sammle Schokotaler!" } },
   { day: 3, h: 7, place: "Dubai", country: "Vereinigte Arabische Emirate", lat: 25.20, lon: 55.27,
     x: "Eine Rezeptionistin in Dubai erinnert sich: Ein Gast hat als „Herr Ho Ho“ eingecheckt und die Minibar mit Lebkuchen gefüllt. Er ist irgendwo in der Lobby, zwischen Hunderten Touristen.",
@@ -1236,8 +1236,8 @@ const DOORS = [
     game: { type: "steps", steps: [
       { type: "runner", theme: "beach", seconds: 45, intro: "Vom Strand aus auf den endlosen Steg übers Meer, hinter ihm her! Wische links und rechts, um die Spur zu wechseln. Über Liegestühle springst du (nach oben wischen), unter Volleyballnetzen rutschst du durch (nach unten wischen), Sandburgen musst du ausweichen. Eiswagen weichst du aus, oder du läufst über das Surfbrett aufs Dach. Sammle Schokotaler!" },
       { type: "scramble", word: "DELFINRITT", clue: "In der Flaschenpost steht ein durcheinandergewürfeltes Wort. Es verrät, wie er entkommen ist.", hint: "Er ist auf einem Tier davongeschwommen, das jeden Morgen in die Bucht springt." } ] } },
-  { day: 23, place: "Oldenburg", country: "Zuhause · Dein Geburtstag", lat: 53.14, lon: 8.21, special: true,
-    x: "Happy Birthday, Fenja! Der Weihnachtsmann war hier, in Oldenburg, ganz in deiner Nähe. Gefunden wurde nur ein leerer Teller mit Resten eines ganz bestimmten Frühstücks. Stell den Teller nach!",
+  { day: 23, place: "Ort folgt", country: "Platzhalter · Dein Geburtstag", lat: 53.14, lon: 8.21, special: true, // PLATZHALTER: Ort und Text erst eintragen, wenn Joshua den Ort nennt (29.11.)
+    x: "Platzhalter: Text folgt, sobald der Ort feststeht.",
     fact: "Fast alle Spuren sind gesichert. Nur an einer Stelle fehlt dem Muster auf dem Globus noch ein Stück.",
     escape: "Der Teller verrät es: Er liebt englisches Frühstück. Neben dem Teller liegt die letzte Schokolade mit dem letzten Buchstaben.",
     game: { type: "plate", intro: "Tippe alles an, was auf ein echtes Full English Breakfast gehört, und dann auf „Servieren“. Du erfährst nur, ob der Teller stimmt, nicht was falsch ist.",
@@ -3991,6 +3991,15 @@ function gwStart(area, g, done) {
     x.lineTo(cx + 6 * u, 26 * u); x.lineTo(cx + 2.6 * u, 24 * u); x.lineTo(cx + 2.6 * u, 53 * u); x.quadraticCurveTo(cx + 9 * u, 46 * u, cx + 10.5 * u, 30 * u); x.lineTo(cx + 8 * u, 32 * u); x.quadraticCurveTo(cx + 8 * u, 26 * u, cx + 13 * u, 16 * u);
     x.lineTo(cx + 17 * u, 30 * u); x.lineTo(cx + 13 * u, 26 * u); x.quadraticCurveTo(cx + 15 * u, 40 * u, cx + 10 * u, 60 * u); x.lineTo(cx + 2.6 * u, 60 * u); x.lineTo(cx + 2.6 * u, 84 * u); x.closePath(); x.fill(); };
   // BB-END
+  // LANDFLAGGEN Angola und Grönland (theme.flagFn)
+  if (typeof FLAG !== "undefined" && !FLAG.angola) FLAG.angola = (x, w, h) => { x.fillStyle = "#cc092f"; x.fillRect(0, 0, w, h / 2 + 1); x.fillStyle = "#000"; x.fillRect(0, h / 2, w, h / 2);
+    const cx = w / 2, cy = h / 2, R = h * 0.3, Y = "#ffcb00"; x.strokeStyle = Y; x.fillStyle = Y; x.lineWidth = h * 0.07;
+    x.beginPath(); x.arc(cx, cy, R, -Math.PI * 0.95, Math.PI * 0.2, true); x.stroke();
+    for (let i = 0; i < 9; i++) { const a = Math.PI * 0.25 + i * Math.PI * 0.95 / 8.5; x.save(); x.translate(cx + Math.cos(a) * (R + h * 0.04), cy + Math.sin(a) * (R + h * 0.04)); x.rotate(a); x.fillRect(-h * 0.03, -h * 0.03, h * 0.07, h * 0.06); x.restore(); }
+    x.save(); x.translate(cx, cy); x.rotate(-0.75); x.beginPath(); x.moveTo(-R * 1.15, -h * 0.03); x.lineTo(R * 0.55, -h * 0.05); x.quadraticCurveTo(R * 1.05, -h * 0.07, R * 1.1, h * 0.04); x.lineTo(-R * 1.15, h * 0.03); x.closePath(); x.fill(); x.restore();
+    const sx = cx + R * 0.2, sy = cy - R * 0.25, r1 = h * 0.1, r2 = h * 0.04; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? r2 : r1; x.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } x.closePath(); x.fill(); };
+  if (typeof FLAG !== "undefined" && !FLAG.greenland) FLAG.greenland = (x, w, h) => { const RD = "#d00c33"; x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.fillStyle = RD; x.fillRect(0, h / 2, w, h / 2);
+    const cx = w * 7 / 18, cy = h / 2, r = h / 3; x.fillStyle = RD; x.beginPath(); x.arc(cx, cy, r, Math.PI, 0); x.closePath(); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI); x.closePath(); x.fill(); };
   const flagT = canTex(128, 80, (x, w, h) => { if (TH.flagFn && typeof FLAG !== "undefined" && FLAG[TH.flagFn]) FLAG[TH.flagFn](x, w, h); else { x.fillStyle = "#1a5fb4"; x.fillRect(0, 0, w, h); x.strokeStyle = "#fff"; x.lineWidth = h * 0.2; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(w, 0); x.lineTo(0, h); x.stroke(); } });
   // Abschlag: Matte in Spielrichtung, vorn die Ballmarke, hinten die Nummer der Bahn
   const flags = [], MAT_W = 0.62, MAT_L = 0.95, MAT_F = 0.3;
@@ -4223,21 +4232,22 @@ function gwStart(area, g, done) {
   // Verfolgerkamera: erst die gewünschte Lage, sonst stufenweise höher (Bogen über den Ball), sonst kürzerer Arm. Weich angefahren.
   const envFo = { lift: 0, arm: 1, vl: 0, va: 0 }, ENV_LIFTS = [0, 0.35, 0.75, 1.2, 1.7, 2.3, 3.0, 3.8, 4.7, 5.7];
   function envFollow(want, look, bx, by, bz, dt) { if (!CFON) return; envV.set(bx, by, bz); let tl = 0, ta = 1;
-    const pose = (L, a) => { const p = followPose(anc.x, anc.y, anc.z, camYaw, power, camLift + L)[0]; if (a < 1) { p.x = envV.x + (p.x - envV.x) * a; p.z = envV.z + (p.z - envV.z) * a; } return p; }, ok = (L, a, m = 0.3) => { const p = pose(L, a); return camOk(p, m, 2.5) && sightOk(envV, p); };
+    const pose = (L, a) => { const p = followPose(anc.x, anc.y, anc.z, camYaw, power, camLift + L)[0]; if (a < 1) { p.x = envV.x + (p.x - envV.x) * a; p.y = envV.y + (p.y - envV.y) * a; p.z = envV.z + (p.z - envV.z) * a; } return p; }, ok = (L, a, m = 0.3) => { const p = pose(L, a); return camOk(p, m, 2.5) && sightOk(envV, p); };
     const bis = (f, lo, hi) => { for (let s = 0; s < 6; s++) { const m = (lo + hi) / 2; if (f(m)) hi = m; else lo = m; } return hi; };
-    if (!ok(0, 1)) {   // 1. Arm kürzen (wie eine Feder: stetig, wenn eine Wand näher kommt)
-      if (ok(0, 0.5)) ta = 1 - bis(q => ok(0, 1 - q), 0, 0.5);
-      else {           // 2. sonst über das Hindernis heben (kleinste Höhe), 3. zuletzt beides
-        let i = ENV_LIFTS.findIndex(L => ok(L, 1)); if (i > 0) tl = bis(L => ok(L, 1), ENV_LIFTS[i - 1], ENV_LIFTS[i]);
-        else { tl = ENV_LIFTS[ENV_LIFTS.length - 1]; ta = 0.3; let done = false; for (const L of [0, 1.2, 3.0, tl]) { for (const a of [0.8, 0.62, 0.46, 0.32]) if (ok(L, a)) { tl = L; ta = a; done = true; break; } if (done) break; } } } }
+    if (!ok(0, 1)) {   // KAM (Joshua 29.11.): 1. nur Arm kürzen entlang der Linie zum Ball, gleiche Neigung
+      if (ok(0, 0.3)) ta = 1 - bis(q => ok(0, 1 - q), 0, 0.7);
+      else {           // 2. sonst nur wenig anheben (Neigung ändert sich kaum), 3. allerletzter Ausweg: höher, damit der Ball sichtbar bleibt
+        let done = false; for (const L of [0.35, 0.75, 1.2]) { for (const a of [1, 0.75, 0.5, 0.3]) if (ok(L, a)) { tl = L; ta = a; done = true; break; } if (done) break; }
+        if (!done) { let i = ENV_LIFTS.findIndex(L => ok(L, 1)); if (i > 0) tl = bis(L => ok(L, 1), ENV_LIFTS[i - 1], ENV_LIFTS[i]);
+          else { tl = ENV_LIFTS[ENV_LIFTS.length - 1]; ta = 0.3; for (const L of [1.2, 3.0, tl]) { for (const a of [0.8, 0.62, 0.46, 0.32]) if (ok(L, a)) { tl = L; ta = a; done = true; break; } if (done) break; } } } } }
     envFo.tl = tl; envFo.ta = ta; const hard0 = envFo.hard || 0;
     // weich anfahren; steckt die Kamera mit dem jetzigen Wert schon in einem Körper (schnelle Bälle), gilt der neue Wert sofort
     { const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n, wl = tl > envFo.lift ? 12 : 4, wa = ta < envFo.arm ? 11 : (tl > envFo.lift + 0.15 ? 0 : 4);   // Arm erst zurück, wenn die Höhe erreicht ist   // gedämpfte Feder: kein Knick im Tempo
       for (let s = 0; s < n; s++) { envFo.vl += (wl * wl * (tl - envFo.lift) - 2 * wl * envFo.vl) * h; envFo.lift += envFo.vl * h; envFo.va = wa ? envFo.va + (wa * wa * (ta - envFo.arm) - 2 * wa * envFo.va) * h : 0; envFo.arm += envFo.va * h; }
-      envFo.lift = Math.max(0, envFo.lift); envFo.arm = Math.min(1, Math.max(0.2, envFo.arm)); }
+      envFo.lift = Math.max(0, envFo.lift); envFo.arm = Math.min(1, Math.max(0.15, envFo.arm)); }
     if (!camOk(pose(envFo.lift, envFo.arm))) { envFo.hard = hard0 + 1; if (tl > envFo.lift) { envFo.lift = tl; envFo.vl = 0; } if (ta < envFo.arm) { envFo.arm = ta; envFo.va = 0; } }
     if (envFo.lift < 1e-3 && envFo.arm > 0.999) return;
-    const [p, l] = followPose(anc.x, anc.y, anc.z, camYaw, power, camLift + envFo.lift); envW.subVectors(p, envV).multiplyScalar(1 - envFo.arm); envW.y = 0; want.copy(p).sub(envW); look.copy(l).sub(envW); }
+    const [p, l] = followPose(anc.x, anc.y, anc.z, camYaw, power, camLift + envFo.lift); envW.subVectors(p, envV).multiplyScalar(1 - envFo.arm); want.copy(p).sub(envW); look.copy(l).sub(envW); }   // KAM: auch y mitkürzen, Blick um denselben Versatz: Neigung bleibt
   // LU-BEGIN Kamerasicherung (Regel: aus keiner Kamera in Körper hineinsehen). Liegt die Ziel- oder Folgekamera nach allem
   // Ausweichen laut Kamerafeld doch in einem Körper (weiches Anfahren hinkt nach, oder es gibt keine freie Wahl), rückt sie in
   // diesem Bild entlang der Linie zum Ball vor bis knapp vor die Fläche; reicht das nicht, zusätzlich höher. Der nächste Frame
@@ -4247,11 +4257,11 @@ function gwStart(area, g, done) {
     const line = (src, n) => { for (let s = 1; s <= n; s++) { const t = 1 - s * 0.1; cgQ.lerpVectors(cgB, src, t); if (!camOk(cgQ)) continue;
         let lo = t, hi = t + 0.1; for (let k = 0; k < 6; k++) { const m = (lo + hi) / 2; cgQ.lerpVectors(cgB, src, m); if (camOk(cgQ)) lo = m; else hi = m; }
         return cgQ.lerpVectors(cgB, src, lo); } return null; };
-    // erst vorrücken (höchstens bis auf ein Fünftel des Arms), dann höher; steht der Ball an einer hohen Wand, auch bis über den Ball (Blick von oben)
-    for (const L of [0, 0.6, 1.2, 2, 3, 4.5, 6]) { cgS.copy(p); cgS.y += L; if (L > 0 && camOk(cgS)) { p.copy(cgS); return p; } const r = line(cgS, L > 0 ? 10 : 8); if (r) { p.copy(r); return p; } }
-    // Ball dicht an einer hohen Wand im Rücken: steil von oben, etwas vor den Ball versetzt (weg von der Wand)
+    { const r = line(p, 9); if (r) { p.copy(r); return p; } }   // KAM: erst nur vorrücken bis dicht an den Ball, gleiche Neigung (Joshua 29.11.)
+    for (const L of [0.4, 0.8, 1.2, 2, 3]) { cgS.copy(p); cgS.y += L; if (camOk(cgS)) { p.copy(cgS); return p; } const r = line(cgS, 9); if (r) { p.copy(r); return p; } }   // dann wenig höher
+    // allerletzter Ausweg, nur wenn der Ball direkt an einer hohen Wand liegt: schräg von oben, etwas vor den Ball versetzt, damit er sichtbar bleibt
     let hx = p.x - bx, hz = p.z - bz; const hl = Math.hypot(hx, hz) || 1; hx /= hl; hz /= hl;
-    for (const L of [1.2, 2, 3, 4.5]) for (const f of [0.4, 0.8, 1.3, 2]) { cgS.set(bx - hx * f, by + L, bz - hz * f); if (camOk(cgS)) { p.copy(cgS); camLook.set(bx, by, bz); return p; } }   // dann Blick auf den Ball
+    for (const L of [1.2, 2, 3, 4.5]) for (const f of [0.4, 0.8, 1.3, 2]) { cgS.set(bx - hx * f, by + L, bz - hz * f); if (camOk(cgS)) { p.copy(cgS); camLook.set(bx, by, bz); return p; } }
     return envLift(p); }
   // LU-END
   // freie Kamera: Lage in Kugelkoordinaten weich anfahren (nie quer durch Häuser), bei Bedarf steiler oder näher
