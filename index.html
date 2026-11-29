@@ -12,6 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <script src="freigabe.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js"));</script>
+<script>(function(){ const P = Storage.prototype, g = P.getItem, st = P.setItem, rm = P.removeItem, k = x => (window.__TM && !/^gw_(mus|snd)$/.test(x)) ? "test:" + x : x;
+P.getItem = function (x) { return g.call(this, k(x)); }; P.setItem = function (x, v) { return st.call(this, k(x), v); }; P.removeItem = function (x) { return rm.call(this, k(x)); }; })();</script>
 <style>html,body{background:#3d0b13;margin:0}</style>
 <title>Fenjas Adventskalender</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -6718,7 +6720,7 @@ function setupTest() {
 let taps = 0, tapTimer;
 document.getElementById("tapTitle").addEventListener("click", () => {
   taps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => taps = 0, 1500);
-  if (taps >= 5) { testMode = !testMode; taps = 0; setupTest(); renderAll(); toast(testMode ? "Testmodus an" : "Testmodus aus"); }
+  if (taps >= 5) { testMode = !testMode; window.__TM = testMode; state = loadState(); taps = 0; setupTest(); renderAll(); toast(testMode ? "Testmodus an" : "Testmodus aus"); }
 });
 addEventListener("hashchange", () => { if (guestDay()) { location.reload(); return; } setupTest(); renderAll(); });
 
