@@ -1,0 +1,1 @@
+window.FREIGABE = [1];
