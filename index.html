@@ -1253,7 +1253,7 @@ const DOORS = [
 const LETTERS = CONFIG.sentence.replace(/\s/g, "").split("");
 const WORDS = CONFIG.sentence.split(" ");
 // Tür N bekommt einen festen, aber zufälligen Buchstaben des Satzes, damit man ihn nicht vorher erraten kann
-const LETTER_PERM = (() => { let a = 1234567; const r = () => (a = (a * 16807) % 2147483647) / 2147483647; const p = LETTERS.map((_, i) => i); for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } return p; })();
+const LETTER_PERM = (() => { let a = 1234567; const r = () => (a = (a * 16807) % 2147483647) / 2147483647; const p = LETTERS.map((_, i) => i); for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } [p[13], p[22]] = [p[22], p[13]]; /* Tür 23 = F wie Fenja (Joshua 29.11.) */ return p; })();
 const letterOf = day => day <= LETTERS.length ? LETTERS[LETTER_PERM[day - 1]] : undefined;
 
 /* ---------- Speicher ---------- */
