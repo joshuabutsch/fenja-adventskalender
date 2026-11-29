@@ -1265,7 +1265,7 @@ const isSolved = d => state.solved.includes(d);
 const isSecret = d => d.secret && !isSolved(d.day); // Ort erst nach dem Lösen zeigen
 
 /* ---------- Datum & Testmodus ---------- */
-let testMode = location.hash === "#test-ef680789";
+let testMode = false;
 let simDay = 1; // 0 = 30. Nov, 1..24 = Dezember, 25 = nach Weihnachten
 function now() {
   if (testMode) {
@@ -6718,9 +6718,9 @@ function setupTest() {
 let taps = 0, tapTimer;
 document.getElementById("tapTitle").addEventListener("click", () => {
   taps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => taps = 0, 1500);
-  if (false) { testMode = !testMode; taps = 0; setupTest(); renderAll(); toast(testMode ? "Testmodus an" : "Testmodus aus"); }
+  if (taps >= 5) { testMode = !testMode; taps = 0; setupTest(); renderAll(); toast(testMode ? "Testmodus an" : "Testmodus aus"); }
 });
-addEventListener("hashchange", () => { if (guestDay()) { location.reload(); return; } testMode = location.hash === "#test-ef680789"; setupTest(); renderAll(); });
+addEventListener("hashchange", () => { if (guestDay()) { location.reload(); return; } setupTest(); renderAll(); });
 
 /* ===================== Start ===================== */
 if (guestDay()) startGuest(guestDay());
