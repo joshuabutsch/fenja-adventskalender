@@ -1651,7 +1651,7 @@ function showSheet(d, guest, preview) {
   body.append(head);
   if (d.x) body.append(el("p", { class: "sighting" }, el("b", {}, `Spur Nr. ${d.day}`), d.x));
   if (d.fact && !hide) body.append(el("p", { class: "fact" }, d.fact));
-  if (!guest && !solved && !preview) body.append(inviteBox(d));
+  // Einladungslink entfernt (Joshua 29.11.)
   if (preview) body.append(el("p", { class: "msg" }, "Vorschau aus dem Testmodus. Hier wird nichts gespeichert."));
   const area = el("div", { class: "area" });
   body.append(area);
@@ -1701,7 +1701,7 @@ function inviteBox(d) {
   box.append(linkField);
   return box;
 }
-function guestDay() { const m = /^#hilfe-(\d{1,2})$/.exec(location.hash); return m ? +m[1] : 0; }
+function guestDay() { return 0; } // Einladungslink entfernt (Joshua 29.11.)
 function startGuest(day) {
   const d = DOORS[day - 1];
   document.body.classList.add("guest-mode");
