@@ -4107,7 +4107,8 @@ function gwStart(area, g, done) {
   function sunk() { GW_SND.cup(); state = "sunk"; sinkT = 0; const old = results[hi], s0 = strokes; results[hi] = replay && old != null ? Math.min(old, s0) : s0; save(); buzz([20, 40, 60]); burst(H.cup[0], H.cup[1] + 0.1, H.cup[2]);
     const word = resWord(s0, H.par); later(550, () => { GW_SND.result(resKind(s0, H.par)); showRes(word, resSub(s0, H.par), s0 <= H.par); }); later(2600, () => endHole(word.replace("!", ""))); }
   const parSum = HOLES.reduce((a, h) => a + h.par, 0), LIMIT = g.maxOver != null ? parSum + g.maxOver : null, total = () => results.reduce((a, b) => a + (b || 0), 0), allDone = () => HOLES.every((h, i) => results[i] != null);
-  function endHole(word) { if (!replay && !allDone() && hi + 1 < NH) showCard({ head: `${word}! Bahn ${hi + 1} ist geschafft.`, btn: `Weiter zu Bahn ${hi + 2}`, auto: 6, fn: () => startHole(hi + 1, true) }); else finalCard(); }
+  function endHole(word) { const nx = hi + 1 < NH ? hi + 1 : results.findIndex(r => r == null);   // LU: nach einem Sprung (Prüfhaken _hole) zur ersten offenen Bahn statt zur Schlusskarte
+    if (!replay && !allDone() && nx >= 0) showCard({ head: `${word}! Bahn ${hi + 1} ist geschafft.`, btn: `Weiter zu Bahn ${nx + 1}`, auto: 6, fn: () => startHole(nx, true) }); else finalCard(); }
   // Schlusskarte: Summe, beste Runde und einzelne Bahnen zum Wiederholen (das bessere Ergebnis zählt)
   function finalCard() { state = "over"; replay = true; save(); const tot = total(), ok = LIMIT == null || tot <= LIMIT; let best = null; try { best = JSON.parse(localStorage.getItem(SAVE + "_best") || "null"); } catch (e) {}
     if (best == null || tot < best) { try { localStorage.setItem(SAVE + "_best", JSON.stringify(tot)); } catch (e) {} }
@@ -4189,6 +4190,7 @@ function gwStart(area, g, done) {
   const CAM_CLR = 0.5, envV = new T3.Vector3(), envW = new T3.Vector3();
   // LU-BEGIN mehrere Kamerafelder (meta.camfs, je Bahn ein Kasten): cfPick liefert den Kasten, der den Punkt enthält
   const CFS = meta.camfs ? meta.camfs.map(f => Object.assign({}, f, { S: new Uint8Array(buf, f.sdf, f.nx * f.nz * f.ny), B: new Uint8Array(buf, f.scn, Math.ceil(f.nx * f.nz * f.ny / 8)) })) : (CF ? [CF] : []);
+  const CFON = CFS.length > 0;   // LU: Kamerafeld vorhanden (ein Feld wie ec2/bb1 oder je Bahn eines wie lu1); vorher prüfte der Code nur CF, so war bei lu1 das Ausweichen aus
   function cfPick(x, z) { for (const f of CFS) if (x >= f.x0 && z >= f.z0 && x <= f.x0 + f.nx * f.cs && z <= f.z0 + f.nz * f.cs) return f; return null; }
   // LU-END
   function cfD(x, y, z) { const CF = cfPick(x, z); /* LU */ if (!CF) return null; const fx = (x - CF.x0) / CF.cs - 0.5, fy = (y - CF.y0) / CF.cs - 0.5, fz = (z - CF.z0) / CF.cs - 0.5;
@@ -4216,10 +4218,10 @@ function gwStart(area, g, done) {
     for (let s = 0; s <= n; s++) { const t = (skip + (L - skip) * s / n) / L; if (cfScnAt(a.x + dx * t, a.y + dy * t, a.z + dz * t)) return false; } return true; }
   // für Flug und freie Kamera: so weit anheben, bis der Abstand reicht (in Schritten, höchstens 14 m)
   const envE = k => { const q = Math.min(1, k / 0.65); return q * q * (3 - 2 * q); }; // ENV: Vorbeiflug Phase 1
-  function envLift(p) { if (!CF) return p; for (let s = 0; s < 70 && !camOk(p); s++) p.y += 0.2; return p; }
+  function envLift(p) { if (!CFON) return p; for (let s = 0; s < 70 && !camOk(p); s++) p.y += 0.2; return p; }
   // Verfolgerkamera: erst die gewünschte Lage, sonst stufenweise höher (Bogen über den Ball), sonst kürzerer Arm. Weich angefahren.
   const envFo = { lift: 0, arm: 1, vl: 0, va: 0 }, ENV_LIFTS = [0, 0.35, 0.75, 1.2, 1.7, 2.3, 3.0, 3.8, 4.7, 5.7];
-  function envFollow(want, look, bx, by, bz, dt) { if (!CF) return; envV.set(bx, by, bz); let tl = 0, ta = 1;
+  function envFollow(want, look, bx, by, bz, dt) { if (!CFON) return; envV.set(bx, by, bz); let tl = 0, ta = 1;
     const pose = (L, a) => { const p = followPose(anc.x, anc.y, anc.z, camYaw, power, camLift + L)[0]; if (a < 1) { p.x = envV.x + (p.x - envV.x) * a; p.z = envV.z + (p.z - envV.z) * a; } return p; }, ok = (L, a, m = 0.3) => { const p = pose(L, a); return camOk(p, m, 2.5) && sightOk(envV, p); };
     const bis = (f, lo, hi) => { for (let s = 0; s < 6; s++) { const m = (lo + hi) / 2; if (f(m)) hi = m; else lo = m; } return hi; };
     if (!ok(0, 1)) {   // 1. Arm kürzen (wie eine Feder: stetig, wenn eine Wand näher kommt)
@@ -4235,6 +4237,22 @@ function gwStart(area, g, done) {
     if (!camOk(pose(envFo.lift, envFo.arm))) { envFo.hard = hard0 + 1; if (tl > envFo.lift) { envFo.lift = tl; envFo.vl = 0; } if (ta < envFo.arm) { envFo.arm = ta; envFo.va = 0; } }
     if (envFo.lift < 1e-3 && envFo.arm > 0.999) return;
     const [p, l] = followPose(anc.x, anc.y, anc.z, camYaw, power, camLift + envFo.lift); envW.subVectors(p, envV).multiplyScalar(1 - envFo.arm); envW.y = 0; want.copy(p).sub(envW); look.copy(l).sub(envW); }
+  // LU-BEGIN Kamerasicherung (Regel: aus keiner Kamera in Körper hineinsehen). Liegt die Ziel- oder Folgekamera nach allem
+  // Ausweichen laut Kamerafeld doch in einem Körper (weiches Anfahren hinkt nach, oder es gibt keine freie Wahl), rückt sie in
+  // diesem Bild entlang der Linie zum Ball vor bis knapp vor die Fläche; reicht das nicht, zusätzlich höher. Der nächste Frame
+  // fährt von dort weich weiter, die Lage ändert sich also stetig mit der Fläche. Spielverhalten unberührt (nur die Kamera).
+  const cgB = new T3.Vector3(), cgS = new T3.Vector3(), cgQ = new T3.Vector3();
+  function camGuard(p, bx, by, bz) { if (camOk(p)) return p; cgB.set(bx, by + 0.25, bz);
+    const line = (src, n) => { for (let s = 1; s <= n; s++) { const t = 1 - s * 0.1; cgQ.lerpVectors(cgB, src, t); if (!camOk(cgQ)) continue;
+        let lo = t, hi = t + 0.1; for (let k = 0; k < 6; k++) { const m = (lo + hi) / 2; cgQ.lerpVectors(cgB, src, m); if (camOk(cgQ)) lo = m; else hi = m; }
+        return cgQ.lerpVectors(cgB, src, lo); } return null; };
+    // erst vorrücken (höchstens bis auf ein Fünftel des Arms), dann höher; steht der Ball an einer hohen Wand, auch bis über den Ball (Blick von oben)
+    for (const L of [0, 0.6, 1.2, 2, 3, 4.5, 6]) { cgS.copy(p); cgS.y += L; if (L > 0 && camOk(cgS)) { p.copy(cgS); return p; } const r = line(cgS, L > 0 ? 10 : 8); if (r) { p.copy(r); return p; } }
+    // Ball dicht an einer hohen Wand im Rücken: steil von oben, etwas vor den Ball versetzt (weg von der Wand)
+    let hx = p.x - bx, hz = p.z - bz; const hl = Math.hypot(hx, hz) || 1; hx /= hl; hz /= hl;
+    for (const L of [1.2, 2, 3, 4.5]) for (const f of [0.4, 0.8, 1.3, 2]) { cgS.set(bx - hx * f, by + L, bz - hz * f); if (camOk(cgS)) { p.copy(cgS); camLook.set(bx, by, bz); return p; } }   // dann Blick auf den Ball
+    return envLift(p); }
+  // LU-END
   // freie Kamera: Lage in Kugelkoordinaten weich anfahren (nie quer durch Häuser), bei Bedarf steiler oder näher
   const envFC = { f: null, yaw: 0, pitch: 0, dist: 0, tx: 0, ty: 0, tz: 0, add: 0, arm: 1 };
   function envFree(look, k, dt) { const F = free, C = envFC; if (C.f !== F) { C.f = F; C.tx = camLook.x; C.ty = camLook.y; C.tz = camLook.z; const dx = C.tx - camPos.x, dz = C.tz - camPos.z, dy = camPos.y - C.ty;
@@ -4251,7 +4269,7 @@ function gwStart(area, g, done) {
     // weich (höchstens 1,2 rad/s Neigung), steckt die Kamera aber schon in einem Körper, gilt der neue Wert sofort
     C.add += Math.max(-dt * 0.8, Math.min(dt * 1.2, (ta - C.add) * (1 - Math.exp(-dt * (ta > C.add ? 10 : 2.5))))); C.arm += Math.max(-dt * 0.8, Math.min(dt * 0.6, (tarm - C.arm) * (1 - Math.exp(-dt * (tarm < C.arm ? 10 : 2.5)))));
     if (!okP(C.add, C.arm, 0)) { C.add = Math.max(C.add, ta); C.arm = Math.min(C.arm, tarm); }
-    camPos.copy(pose(C.pitch + C.add, C.arm)); if (!CF) camClamp(camPos, 0.4); camLook.lerp(look, k); }
+    camPos.copy(pose(C.pitch + C.add, C.arm)); if (!CFON) camClamp(camPos, 0.4); else envLift(camPos); camLook.lerp(look, k); }   // LU: letzte Sicherung wie camGuard
   function loop(now) { if (!alive(cv)) { GW_SND.roll(0, false, 0); GW_SND.stopScene(); stopCardTimer(); document.body.classList.remove("gw-noscroll"); renderer.dispose(); removeEventListener("keydown", key); removeEventListener("resize", onVp); removeEventListener("orientationchange", onVp); if (window.visualViewport) visualViewport.removeEventListener("resize", onVp); return; }
     if (AUD.hold && !AUD.step) { last = now; requestAnimationFrame(loop); return; } // ENV: Prüfmodus hält das Spiel an, envaudit.js rechnet im Takt weiter
     const raw = now - last, dt = Math.min(0.05, Math.max(0, raw / 1000)); last = now; tm += dt;
@@ -4315,7 +4333,8 @@ function gwStart(area, g, done) {
         const raw = want.clone(); camClamp(raw, 0.6); const must = raw.y - want.y; if (u < 0.93) clearView(raw, look, u < 0.4 ? 1 : 1 - (u - 0.4) / 0.53); const need = Math.min(raw.y - want.y, must + 6);
         flyLift = envFlyLift(flyLift, need, must, dt); want.y += flyLift; } // ENV: Absinken mit begrenzter Beschleunigung (vorher Knick im Tempo)
       camPos.copy(want); camLook.copy(look); if (u >= 1) { state = "aim"; occF = 1; anc.init = false; camLift = 0; camBlendT = 0; if (H.tip && results[hi] == null) showToast(H.tip); } }
-    else if (free) { const cp = Math.cos(free.pitch); want = new T3.Vector3(free.tx - Math.cos(free.yaw) * cp * free.dist, free.ty + Math.sin(free.pitch) * free.dist, free.tz - Math.sin(free.yaw) * cp * free.dist); camClamp(want, 0.4); look = new T3.Vector3(free.tx, free.ty, free.tz);
+    else if (free) { const gT = Math.max(hgAt(free.tx, free.tz), hAt(free.tx, free.tz)); if (CFON && gT > -50 && free.ty < gT) free.ty = gT;   // LU: Blickziel nie unter dem Gelände (Schieben bis an den Rand); envFree glättet den Übergang
+      const cp = Math.cos(free.pitch); want = new T3.Vector3(free.tx - Math.cos(free.yaw) * cp * free.dist, free.ty + Math.sin(free.pitch) * free.dist, free.tz - Math.sin(free.yaw) * cp * free.dist); camClamp(want, 0.4); look = new T3.Vector3(free.tx, free.ty, free.tz);
       const k = Math.min(1, dt * 10); envFree(look, k, dt); } // ENV: weich in Kugelkoordinaten, frei von Körpern (vorher camPos.lerp quer durch alles)
     else if (state === "cannon") { const q = canC.q, sx = -q.h[1], sz = q.h[0], hx = q.h[0], hz = q.h[1], sd = W > Hh ? 4.2 : 3.0;   // schräg hinter der Kanone: das ganze Rohr im Bild
       want = tmpV.set(q.a[0] - hx * 7.5 + sx * sd, q.a[1] + 3.6, q.a[2] - hz * 7.5 + sz * sd); look = new T3.Vector3((q.a[0] + canC.mz.x) / 2, canC.mz.y - 2.2, (q.a[2] + canC.mz.z) / 2);
@@ -4330,11 +4349,12 @@ function gwStart(area, g, done) {
       // Boden unter der Kamera: weich anheben statt springen
       const base = followPose(anc.x, anc.y, anc.z, camYaw, power, 0)[0], gy = hAt(base.x, base.z), need = gy > -50 ? Math.max(0, Math.min(2.5, gy + 0.3 - base.y)) : 0;
       camLift += (need - camLift) * (1 - Math.exp(-dt * (need > camLift ? 8 : 3)));
-      if (CF) camLift = 0; // ENV: mit Kamerafeld übernimmt envFollow den Boden (die alte Bodenhebung sprang an Mauerkronen)
+      if (CFON) camLift = 0; // ENV: mit Kamerafeld übernimmt envFollow den Boden (die alte Bodenhebung sprang an Mauerkronen)
       [want, look] = followPose(anc.x, anc.y, anc.z, camYaw, power, camLift);
       envFollow(want, look, bx, by, bz, dt); // ENV: ausweichen statt in Körper oder hinter Kulisse
       camBlendT += dt; if (camBlendT < 0.6) { const k = 1 - Math.exp(-dt * (6 + 60 * Math.pow(camBlendT / 0.6, 2))); camPos.lerp(want, k); camLook.lerp(look, k); } else { camPos.copy(want); camLook.copy(look); }
-      if (CF && camBlendT < 0.6) envLift(camPos); } // ENV: auch beim Überblenden nicht durch Körper
+      if (CFON && camBlendT < 0.6) envLift(camPos); // ENV: auch beim Überblenden nicht durch Körper
+      if (CFON) camGuard(camPos, bx, by, bz); } // LU: letzte Sicherung, nie in einem Körper
     if (manualCam) { camPos.set(...manualCam[0]); camLook.set(...manualCam[1]); }
     cam.position.copy(camPos); if (shake > 0.01) { cam.position.x += (Math.random() - 0.5) * 0.22 * shake; cam.position.y += (Math.random() - 0.5) * 0.22 * shake; cam.position.z += (Math.random() - 0.5) * 0.22 * shake; shake *= Math.exp(-dt * 6); }
     cam.lookAt(camLook); cam.updateMatrixWorld();
