@@ -1126,10 +1126,11 @@ const DOORS = [
     game: { type: "golfworld", world: "it1", title: "Minigolf in Grönland", worldTitle: "Grönland", maxOver: 0, theme: { flagFn: "greenland" } },
     oldGame: { type: "runner", theme: "ice", seconds: 45, intro: "Wische nach links und rechts, um die Spur zu wechseln, nach oben, um über rot-weiße Zuckerstangen-Sperren zu springen, und nach unten, um unter Weihnachtsbannern durchzurutschen. Geschenkeschlitten musst du ausweichen, außer sie haben eine Rampe: Dann kannst du über die Dächer laufen. Sammle Schokotaler!" } },
   { day: 3, h: 7, place: "Dubai", country: "Vereinigte Arabische Emirate", lat: 25.20, lon: 55.27,
-    x: "Eine Rezeptionistin in Dubai erinnert sich: Ein Gast hat als „Herr Ho Ho“ eingecheckt und die Minibar mit Lebkuchen gefüllt. Er ist irgendwo in der Lobby, zwischen Hunderten Touristen.",
+    x: "Eine Rezeptionistin in Dubai erinnert sich: Ein Gast hat als „Herr Ho Ho“ eingecheckt und die Minibar mit Schokolade gefüllt. Jetzt steht er unten am Sternenturm, wo zwischen Souk, Hafen und Dünen eine Minigolfbahn bis hinauf zur Turmkrone führt. Er hält dir einen Schläger hin: Auf der Tafel steht sein Spielstand, daneben liegt eine Schokolade für den Sieger. Brauchst du höchstens so viele Schläge wie er, gehört sie dir.",
     fact: "Hier steht der Burj Khalifa, mit 828 Metern das höchste Gebäude der Welt.",
-    escape: "Du tippst ihm auf die Schulter, er dreht sich um, zwinkert und springt in den Express-Aufzug nach ganz oben. Als du oben ankommst, startet gerade ein Schlitten vom Dach. Im Aufzug liegt eine Schokolade, und auf dem Papier steht ein Buchstabe.",
-    game: { type: "wimmel", intro: "Auf der Promenade haben sich lauter Leute als Weihnachtsmann verkleidet. Zähle alle, die Mütze, weißen Bart und rotes Kostüm tragen. Danach musst du den echten finden. Zoomen geht mit zwei Fingern oder mit + und −." } },
+    escape: "Dein letzter Ball fällt oben in der Turmkrone ins Loch. Der Weihnachtsmann tippt sich an die Mütze, springt in den Express-Aufzug nach ganz oben, und als du ihm folgst, startet gerade ein Schlitten vom Dach. Im Aufzug liegt eine Schokolade, und auf dem Papier steht ein Buchstabe.",
+    game: { type: "golfworld", world: "du1", title: "Minigolf in Dubai", worldTitle: "Dubai", maxOver: 0, theme: { flagFn: "uae" } },
+    oldGame: { type: "wimmel", intro: "Auf der Promenade haben sich lauter Leute als Weihnachtsmann verkleidet. Zähle alle, die Mütze, weißen Bart und rotes Kostüm tragen. Danach musst du den echten finden. Zoomen geht mit zwei Fingern oder mit + und −." } },
   { day: 4, h: 17, place: "Halifax", country: "Kanada", lat: 44.65, lon: -63.57,
     x: "Im Hafen von Halifax stapeln sich Pakete mit Weihnachtsbräuchen aus aller Welt. Der Weihnachtsmann hat in der Eile alle Etiketten vertauscht. Ordne jeden Brauch seinem Land zu, dann verrät dir der Hafenmeister, wohin er gefahren ist.",
     fact: "Jedes Jahr schickt Halifax der Stadt Boston einen riesigen Weihnachtsbaum, als Dank für die Hilfe nach einem Unglück im Jahr 1917.",
@@ -4000,6 +4001,7 @@ function gwStart(area, g, done) {
     const sx = cx + R * 0.2, sy = cy - R * 0.25, r1 = h * 0.1, r2 = h * 0.04; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? r2 : r1; x.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } x.closePath(); x.fill(); };
   if (typeof FLAG !== "undefined" && !FLAG.greenland) FLAG.greenland = (x, w, h) => { const RD = "#d00c33"; x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.fillStyle = RD; x.fillRect(0, h / 2, w, h / 2);
     const cx = w * 7 / 18, cy = h / 2, r = h / 3; x.fillStyle = RD; x.beginPath(); x.arc(cx, cy, r, Math.PI, 0); x.closePath(); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI); x.closePath(); x.fill(); };
+  if (typeof FLAG !== "undefined" && !FLAG.uae) FLAG.uae = (x, w, h) => { [["#00732f", 0], ["#ffffff", 1], ["#000000", 2]].forEach(([c, i]) => { x.fillStyle = c; x.fillRect(0, i * h / 3, w, h / 3 + 1); }); x.fillStyle = "#ff0000"; x.fillRect(0, 0, w / 4, h); };
   const flagT = canTex(128, 80, (x, w, h) => { if (TH.flagFn && typeof FLAG !== "undefined" && FLAG[TH.flagFn]) FLAG[TH.flagFn](x, w, h); else { x.fillStyle = "#1a5fb4"; x.fillRect(0, 0, w, h); x.strokeStyle = "#fff"; x.lineWidth = h * 0.2; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(w, 0); x.lineTo(0, h); x.stroke(); } });
   // Abschlag: Matte in Spielrichtung, vorn die Ballmarke, hinten die Nummer der Bahn
   const flags = [], MAT_W = 0.62, MAT_L = 0.95, MAT_F = 0.3;
