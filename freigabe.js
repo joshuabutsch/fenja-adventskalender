@@ -1,1 +1,1 @@
-window.FREIGABE = [1, 2, 3];
+window.FREIGABE = [1, 2, 3, 4];

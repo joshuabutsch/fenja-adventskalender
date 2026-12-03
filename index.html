@@ -1132,10 +1132,11 @@ const DOORS = [
     game: { type: "golfworld", world: "du1", title: "Minigolf in Dubai", worldTitle: "Dubai", maxOver: 0, theme: { flagFn: "uae" } },
     oldGame: { type: "wimmel", intro: "Auf der Promenade haben sich lauter Leute als Weihnachtsmann verkleidet. Zähle alle, die Mütze, weißen Bart und rotes Kostüm tragen. Danach musst du den echten finden. Zoomen geht mit zwei Fingern oder mit + und −." } },
   { day: 4, h: 17, place: "Halifax", country: "Kanada", lat: 44.65, lon: -63.57,
-    x: "Im Hafen von Halifax stapeln sich Pakete mit Weihnachtsbräuchen aus aller Welt. Der Weihnachtsmann hat in der Eile alle Etiketten vertauscht. Ordne jeden Brauch seinem Land zu, dann verrät dir der Hafenmeister, wohin er gefahren ist.",
+    x: "Der Kompass zeigt über den Atlantik nach Halifax. Am Hafen riecht es nach Salz und Tannennadeln, und zwischen Zitadelle, Leuchtturm und dem alten Schoner hat jemand eine Minigolfbahn quer über die Kais gebaut. Der Weihnachtsmann lehnt am Pier und wartet schon: Auf der Tafel steht sein Spielstand, daneben liegt eine Schokolade für den Sieger. Brauchst du höchstens so viele Schläge wie er, gehört sie dir.",
     fact: "Jedes Jahr schickt Halifax der Stadt Boston einen riesigen Weihnachtsbaum, als Dank für die Hilfe nach einem Unglück im Jahr 1917.",
-    escape: "Während du sortierst, wird der riesige Baum für Boston verladen. Komisch, dass er „Ho ho ho“ flüstert. Das Schiff ist schon weg, aber zwischen den Nadeln hängt eine Schokolade mit einem Buchstaben.",
-    game: { type: "match", maxErrors: 4, intro: "Tippe links einen Brauch an und dann rechts das Land. Nach vier Fehlern wird alles neu gemischt.",
+    escape: "Dein letzter Ball fällt ins Loch, da tutet im Hafen ein Schiffshorn. Der riesige Weihnachtsbaum für Boston wird gerade verladen, und komisch, er flüstert „Ho ho ho“. Das Schiff ist schon weg, aber zwischen den Nadeln am Pier hängt eine Schokolade mit einem Buchstaben.",
+    game: { type: "golfworld", world: "hx1", title: "Minigolf in Halifax", worldTitle: "Halifax", maxOver: 0, theme: { flagFn: "canada" } },
+    oldGame: { type: "match", maxErrors: 4, intro: "Tippe links einen Brauch an und dann rechts das Land. Nach vier Fehlern wird alles neu gemischt.",
       pairs: [["Brathähnchen von KFC an Heiligabend", "Japan"], ["Auf Rollschuhen zur Frühmesse", "Venezuela"], ["Spinnennetze als Baumschmuck", "Ukraine"], ["Ein Holzklotz, der Süßigkeiten „auskackt“", "Katalonien"], ["Riesiger Ziegenbock aus Stroh", "Schweden"], ["Sauna am Heiligabend", "Finnland"], ["Krampus jagt unartige Kinder", "Österreich"], ["Die Hexe Befana bringt Geschenke", "Italien"]] } },
   { day: 5, h: 4, place: "Nordkap", country: "Norwegen", lat: 71.17, lon: 25.78,
     x: "Polarnacht am Nordkap. Es ist stockdunkel, aber der Weihnachtsmann hat Buchstaben in den Schnee gedrückt. Leuchte mit deiner Taschenlampe, also deinem Finger, und sammle sie ein.",
@@ -3019,9 +3020,37 @@ function gmGround(C, x, y, z) { // höchste Fläche unter (x, y+0.3, z)
   return best;
 }
 const _cp = [0, 0, 0], _def = [];
+// WASSER (Tauchbecken, nur Welten mit meta.pools je Bahn; ohne diese Daten rechnet gmStep Bit für Bit wie vorher).
+// q = {p: [[x, z], ...] Umriss, y: Wasserspiegel, flow: [vx, vz] Strömung m/s, lift: Auftrieb in g bei ganz untergetaucht (1,8: schwimmt
+// gut zur Hälfte eingetaucht), k, k2: Dämpfung gegen das Wasser (linear, quadratisch), kv: Dämpfung senkrecht (Wippen)}.
+// Der Ball taucht ein, wird stark gebremst, steigt auf, hüpft kurz aus dem Wasser und schwimmt, mit Strömung treibt er.
+// Flach und schnell aufs Wasser (waagerecht über 9 m/s, Fallwinkel unter etwa 19 Grad) springt er ab wie ein flacher Stein (höchstens 2 Mal).
+// Rückgabe: untergetauchter Anteil 0..1. Ereignisse für die Effekte: b.splash (Eintauchen, Tempo), b.pop (Auftauchen), b.skip (Abprall).
+function q0y(P, b) { return b.wy != null ? b.wy : -1e9; }
+function gmPool(P, b, dt) {
+  const R = GM.r; let sub = 0, q = null;
+  for (let i = 0; i < P.length; i++) { const p = P[i]; if (!p._bb) { let a = 1e9, c = 1e9, d = -1e9, e = -1e9; for (const [x, z] of p.p) { a = Math.min(a, x); c = Math.min(c, z); d = Math.max(d, x); e = Math.max(e, z); } p._bb = [a, c, d, e]; }
+    const bb = p._bb; if (b.x < bb[0] || b.x > bb[2] || b.z < bb[1] || b.z > bb[3] || b.y - R > p.y || b.y < p.y - 3) continue;
+    let ins = false; const Q = p.p; for (let j = 0, k = Q.length - 1; j < Q.length; k = j++) { const xj = Q[j][0], zj = Q[j][1], xk = Q[k][0], zk = Q[k][1]; if ((zj > b.z) !== (zk > b.z) && b.x < (xk - xj) * (b.z - zj) / (zk - zj) + xj) ins = !ins; }
+    if (ins) { sub = Math.min(1, (p.y - (b.y - R)) / (2 * R)); q = p; break; } }
+  if (!q) { if (b.wet) { b.wet = 0; if (b.vy > 0.4) b.pop = b.vy; } if (b.ground && b.y - R > q0y(P, b) + 0.03) b.swimT = 0; return 0; }   // Uhr läuft weiter bei Hüpfern und am Strand, erst trockener Boden stellt sie zurück
+  b.wy = q.y;
+  if (!b.wet) { const h = Math.hypot(b.vx, b.vz);
+    if (!b.ground && b.vy < 0 && h > 9 && -b.vy < 0.35 * h && (b.skips || 0) < 2) { b.skips = (b.skips || 0) + 1; b.skip = h; b.vy = Math.max(0.8, -b.vy * 0.6); b.vx *= 0.8; b.vz *= 0.8; return 0; }
+    b.wet = 1; b.splash = Math.hypot(b.vx, b.vy, b.vz); }
+  const fl = q.flow || [0, 0], rx = b.vx - fl[0], rz = b.vz - fl[1], rel = Math.hypot(rx, b.vy, rz);
+  b.vy += GM.g * (q.lift || 1.8) * sub * dt;
+  const kh = Math.exp(-((q.k || 3.0) + (q.k2 || 0.6) * rel) * sub * dt), kv = Math.exp(-((q.kv || 1.2) + (q.k2 || 0.6) * Math.abs(b.vy)) * sub * dt);
+  b.vx = fl[0] + rx * kh; b.vz = fl[1] + rz * kh; b.vy *= kv;
+  return sub;
+}
+// WASSER: Wasserspiegel an (x, z), wenn dort ein Becken liegt und der Boden darunter tiefer ist (sonst null). Für Prüf-Teleport (_tp).
+function gmPoolY(P, x, z, gy) { if (!P) return null; for (const p of P) { let ins = false; const Q = p.p; for (let j = 0, k = Q.length - 1; j < Q.length; k = j++) { const xj = Q[j][0], zj = Q[j][1], xk = Q[k][0], zk = Q[k][1]; if ((zj > z) !== (zk > z) && x < (xk - xj) * (z - zj) / (zk - zj) + xj) ins = !ins; }
+    if (ins && gy < p.y) return p.y; } return null; }
 // Ein Schritt. b: {x,y,z,vx,vy,vz,ground,gn:[..],mat}
 function gmStep(C, b, dt, tm) {
   const R = GM.r, T = C.T; b.vy -= GM.g * dt;
+  const wet = C.meta.pools ? gmPool(C.meta.pools, b, dt) : 0;   // WASSER: Kräfte vor dem Weg dieses Schritts
   b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
   let ground = false, gnx = 0, gny = 0, gnz = 0, gmat = 0, ev = null, gt = -1;
   for (let it = 0; it < 3; it++) {
@@ -3050,8 +3079,14 @@ function gmStep(C, b, dt, tm) {
       if (dy > 0.45 && dy > gny) { ground = true; gnx = dx; gny = dy; gnz = dz; gmat = m; gt = t; } } }
     if (!any) break; }
   // Bodenhaftung: über Kuppen und Nähte nicht abheben (nur kleine Abstände, Schanzen springen weiter)
-  if (!ground && b.wasG && b.vy < 1.2) { const hy = gmGround(C, b.x, b.y, b.z), gap = b.y - R - hy;
+  if (!ground && b.wasG && b.vy < 1.2 && !wet) { const hy = gmGround(C, b.x, b.y, b.z), gap = b.y - R - hy;
     if (gap > 0 && gap < 0.07) { b.y = hy + R; if (b.vy > 0) b.vy = 0; else b.vy *= 0.5; ground = true; gny = b.gny || 1; gmat = b.mat || 0; gt = b.gt; } }
+  // WASSER: schwimmt der Ball ruhig (oder seit 4 s im Wasser, auch mit Hüpfern und am Strand), endet der Schlag: gespielt wird von dort aus.
+  // Abprall-Zähler zurück am Boden.
+  if (b.wet || b.swimT) { b.swimT = (b.swimT || 0) + dt; b.wstill = wet && !ground && Math.hypot(b.vx, b.vz) < 0.12 && Math.abs(b.vy) < 0.2 ? (b.wstill || 0) + dt : 0;
+    if (b.wstill > 0.6 || (b.swimT > 4 && (ground || (wet && b.y > b.wy - GM.r)))) {   // nie in der Luft, nie tief unter Wasser anhalten
+      b.vx = b.vy = b.vz = 0; b.wstill = 0; b.swimT = 0; if (!ev) ev = "stop"; } }
+  if (ground && b.skips) b.skips = 0;
   b.wasG = ground; if (ground) b.gny = gny;
   b.ground = ground; b.mat = gmat; b.gt = gt;
   if (ground) { // Rollwiderstand entlang der Fläche
@@ -4002,6 +4037,13 @@ function gwStart(area, g, done) {
   if (typeof FLAG !== "undefined" && !FLAG.greenland) FLAG.greenland = (x, w, h) => { const RD = "#d00c33"; x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.fillStyle = RD; x.fillRect(0, h / 2, w, h / 2);
     const cx = w * 7 / 18, cy = h / 2, r = h / 3; x.fillStyle = RD; x.beginPath(); x.arc(cx, cy, r, Math.PI, 0); x.closePath(); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI); x.closePath(); x.fill(); };
   if (typeof FLAG !== "undefined" && !FLAG.uae) FLAG.uae = (x, w, h) => { [["#00732f", 0], ["#ffffff", 1], ["#000000", 2]].forEach(([c, i]) => { x.fillStyle = c; x.fillRect(0, i * h / 3, w, h / 3 + 1); }); x.fillStyle = "#ff0000"; x.fillRect(0, 0, w / 4, h); };
+  // HX-BEGIN Flagge von Kanada mit rotem Ahornblatt (theme.flagFn = "canada"): rot-weiß-rot (1:2:1), elfzackiges Blatt mit Stiel
+  if (typeof FLAG !== "undefined" && !FLAG.canada) FLAG.canada = (x, w, h) => { x.fillStyle = "#d52b1e"; x.fillRect(0, 0, w, h); x.fillStyle = "#ffffff"; x.fillRect(w / 4, 0, w / 2, h);
+    const cx = w / 2, cy = h * 0.5, s = Math.min(w / 2, h) * 0.43;
+    const R = [[0, -1], [0.13, -0.72], [0.3, -0.8], [0.24, -0.38], [0.52, -0.62], [0.58, -0.48], [0.86, -0.54], [0.76, -0.26], [0.92, -0.18], [0.5, 0.16], [0.58, 0.36], [0.06, 0.28], [0.06, 0.66]];
+    const P = R.concat(R.slice(1).reverse().map(([a, b]) => [-a, b])); x.fillStyle = "#d52b1e"; x.beginPath();
+    P.forEach(([a, b], i) => i ? x.lineTo(cx + a * s, cy + b * s) : x.moveTo(cx + a * s, cy + b * s)); x.closePath(); x.fill(); };
+  // HX-END
   const flagT = canTex(128, 80, (x, w, h) => { if (TH.flagFn && typeof FLAG !== "undefined" && FLAG[TH.flagFn]) FLAG[TH.flagFn](x, w, h); else { x.fillStyle = "#1a5fb4"; x.fillRect(0, 0, w, h); x.strokeStyle = "#fff"; x.lineWidth = h * 0.2; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(w, 0); x.lineTo(0, h); x.stroke(); } });
   // Abschlag: Matte in Spielrichtung, vorn die Ballmarke, hinten die Nummer der Bahn
   const flags = [], MAT_W = 0.62, MAT_L = 0.95, MAT_F = 0.3;
@@ -4097,7 +4139,7 @@ function gwStart(area, g, done) {
   const onVp = () => { if (!alive(cv)) return; resize(); setTimeout(() => { if (alive(cv)) resize(); }, 350); };
   addEventListener("resize", onVp); addEventListener("orientationchange", onVp); if (window.visualViewport) visualViewport.addEventListener("resize", onVp);
   // ---- Bahnwechsel ----
-  function startHole(i, fromAbove, again) { gen++; if (!again) restarts = 0; freeLeft = FREE_S; hi = i; H = HOLES[i]; CM.meta = { cup: H.cup, pipes: H.pipes, cannons: H.cannons, killY: H.killY != null ? H.killY : -3 }; shotAir = false; flyLift = 0;
+  function startHole(i, fromAbove, again) { gen++; if (!again) restarts = 0; freeLeft = FREE_S; hi = i; H = HOLES[i]; CM.meta = { cup: H.cup, pipes: H.pipes, cannons: H.cannons, pools: H.pools /* WASSER */, killY: H.killY != null ? H.killY : -3 }; shotAir = false; flyLift = 0;
     ball = { x: H.start[0], y: H.start[1] + GR, z: H.start[2], vx: 0, vy: 0, vz: 0 }; lastPos = { x: ball.x, y: ball.y, z: ball.z }; strokes = 0; sinkT = 0; previewOn = false; free = null; freeHint.hidden = true; camLab(); trailPts.length = 0;
     yaw = autoYaw(); camYaw = yaw; camBY = ball.y; occF = 1; occUp = 0; anc.init = false; camLift = 0; updHud(); fitShadow(); save();
     // Vorbeiflug: vom Loch zurück zum Abschlag
@@ -4170,6 +4212,8 @@ function gwStart(area, g, done) {
   const MAXV = GM.maxV, MAXS = 12, FIX = 1 / 240, CAN_FUSE = 0.8; let acc = 0; const bprev = { x: 0, y: 0, z: 0 };
   function shoot(p) { GW_SND.putt(p); popBase.copy(ringT.matrix); popT = 0; ball.vx = Math.cos(yaw) * p * MAXV; ball.vz = Math.sin(yaw) * p * MAXV; ball.vy = 0; lastPos = { x: ball.x, y: ball.y, z: ball.z }; ball.wasG = false; ball.still = 0; ball.hit = 0; acc = 0; bprev.x = ball.x; bprev.y = ball.y; bprev.z = ball.z; strokes++; state = "roll"; rollT = 0; updHud(); buzz(15); if (free) toggleFree(); }
   function step(b, dt) { let r = gmAdvance(CM, b, dt, tm); if (b.bump) { b.bump = 0; if (b === ball) GW_SND.bump(); for (const q of H._bump) if (Math.hypot(q.x - b.x, q.z - b.z) < q.r + 0.15) q.flash = 1; }
+    if (b.splash || b.pop || b.skip) { if (b === ball) { const sp = b.splash || 0, pp = b.pop || 0, sk = b.skip || 0; splashFx(b.x, b.wy, b.z, Math.max(sp, pp * 1.5, sk * 0.6), !!(sp || sk)); if (sp > 0.8 || sk) GW_SND.water(); else if (pp > 0.8) GW_SND.land(Math.min(2, pp)); } b.splash = b.pop = b.skip = 0; }   // WASSER
+    if (b === ball && b.wet && Math.random() < dt * 3) splashFx(b.x, b.wy, b.z, 0, false);
     if (!r && b.ground && b.gt >= 0) { const h = HID[b.gt]; if (h !== 255 && h !== hi) r = "out"; } return r; }
   let pvT = -1; const hintOn = () => strokes >= 5 || restarts > 0;
   function preview(p) { if (pvT >= 0 && tm - pvT < 0.05) return; pvT = tm; const b = { x: ball.x, y: ball.y, z: ball.z, vx: Math.cos(yaw) * p * MAXV, vz: Math.sin(yaw) * p * MAXV, vy: 0 }; let k = 0;
@@ -4178,7 +4222,13 @@ function gwStart(area, g, done) {
   // ---- Partikel ----
   const parts = []; const pg = new T3.BoxGeometry(1, 1, 1);
   function burst(x, y, z, cols = [0xff4d5e, 0xffd23d, 0x7fd6ff, 0x5ee07a, 0xffffff], n = 50) { for (let i = 0; i < n; i++) { const m2 = new T3.Mesh(pg, new T3.MeshBasicMaterial({ color: cols[i % cols.length] })); m2.position.set(x, y, z); m2.scale.set(0.06, 0.06, 0.02); scene.add(m2); const a = Math.random() * Math.PI * 2, s = 1 + Math.random() * 2.5; parts.push({ m: m2, vx: Math.cos(a) * s, vy: 2.5 + Math.random() * 3, vz: Math.sin(a) * s, life: 0, max: 1.4 + Math.random() }); } }
-  function updParts(dt) { for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i]; q.life += dt; if (q.life > q.max) { scene.remove(q.m); parts.splice(i, 1); continue; } q.vy -= 7 * dt; q.m.position.x += q.vx * dt; q.m.position.y += q.vy * dt; q.m.position.z += q.vz * dt; q.m.rotation.x += dt * 7; q.m.rotation.y += dt * 5; } }
+  // WASSER: Spritzer (Tropfen) und Wellenringe am Tauchbecken; s = Tempo beim Eintauchen/Auftauchen/Abprall, 0 = nur ein kleiner Ring
+  const rips = [], ripG = new T3.RingGeometry(0.8, 1, 32); ripG.rotateX(-Math.PI / 2);
+  function splashFx(x, y, z, s, big) { const m = new T3.Mesh(ripG, new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, depthWrite: false })); m.position.set(x, y + 0.006, z); scene.add(m); rips.push({ m, life: 0, max: s > 0 ? 1.2 : 0.9, r0: 0.07, r1: s > 0 ? 0.6 + Math.min(0.6, s * 0.08) : 0.28 });
+    const n = Math.min(22, Math.round(s * (big ? 3 : 2))); for (let i = 0; i < n; i++) { const m2 = new T3.Mesh(pg, new T3.MeshBasicMaterial({ color: [0xffffff, 0xbfe8ff, 0x7fd6ff][i % 3] })); m2.position.set(x, y + 0.03, z); const k = 0.025 + Math.random() * 0.02; m2.scale.set(k, k, k); scene.add(m2);
+      const a = Math.random() * Math.PI * 2, v = (0.3 + Math.random() * 0.7) * Math.min(2.2, 0.4 + s * 0.25); parts.push({ m: m2, vx: Math.cos(a) * v, vy: 1.2 + Math.random() * Math.min(3.5, 0.8 + s * 0.4), vz: Math.sin(a) * v, life: 0, max: 0.5 + Math.random() * 0.4 }); } }
+  function updRips(dt) { for (let i = rips.length - 1; i >= 0; i--) { const q = rips[i]; q.life += dt; if (q.life > q.max) { scene.remove(q.m); q.m.material.dispose(); rips.splice(i, 1); continue; } const t = q.life / q.max, r = q.r0 + (q.r1 - q.r0) * (1 - (1 - t) * (1 - t)); q.m.scale.set(r, 1, r); q.m.material.opacity = 0.7 * (1 - t); } }
+  function updParts(dt) { updRips(dt); for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i]; q.life += dt; if (q.life > q.max) { scene.remove(q.m); parts.splice(i, 1); continue; } q.vy -= 7 * dt; q.m.position.x += q.vx * dt; q.m.position.y += q.vy * dt; q.m.position.z += q.vz * dt; q.m.rotation.x += dt * 7; q.m.rotation.y += dt * 5; } }
   // ---- Schleife ----
   const camPos = new T3.Vector3(), camLook = new T3.Vector3(); let first = true, occF = 1, occUp = 0, camBY = 0, rollT = 0; const tmpV = new T3.Vector3();
   // Verfolgerkamera: ein Ankerpunkt folgt dem Ball als gedämpfte Feder (holt in etwa 0,5 s auf), die Kamera hängt starr am Anker
@@ -4322,7 +4372,7 @@ function gwStart(area, g, done) {
     let bshow = true;
     if (state === "sunk") { sinkT += dt; ballMesh.position.set(H.cup[0], H.cup[1] + GR - Math.min(0.25, sinkT * 0.8), H.cup[2]); if (sinkT > 0.35) bshow = false; }
     else if (state === "pipe") ballMesh.position.copy(pipeQ.curve.getPointAt(Math.min(1, pipeT)));
-    else { if (state === "roll") { const al = Math.min(1, acc / FIX); ballMesh.position.set(bprev.x + (ball.x - bprev.x) * al, bprev.y + (ball.y - bprev.y) * al, bprev.z + (ball.z - bprev.z) * al); } else ballMesh.position.set(ball.x, ball.y, ball.z); const sp = Math.hypot(ball.vx, ball.vz); if (sp > 0) ballMesh.rotateOnWorldAxis(tmpV.set(ball.vz, 0, -ball.vx).normalize(), sp * dt / GR); }
+    else { if (state === "roll") { const al = Math.min(1, acc / FIX); ballMesh.position.set(bprev.x + (ball.x - bprev.x) * al, bprev.y + (ball.y - bprev.y) * al, bprev.z + (ball.z - bprev.z) * al); } else ballMesh.position.set(ball.x, ball.y + (ball.wet && state === "aim" ? Math.sin(tm * 2.6) * 0.012 : 0) /* WASSER: Wippen */, ball.z); const sp = Math.hypot(ball.vx, ball.vz); if (sp > 0) ballMesh.rotateOnWorldAxis(tmpV.set(ball.vz, 0, -ball.vx).normalize(), sp * dt / GR); }
     ballMesh.visible = bshow && state !== "fly" && state !== "intro" && state !== "cannon"; updBlob(ballMesh.visible && state !== "sunk" && state !== "pipe" && state !== "splash");
     updTrail(dt);
     GW_SND.roll(state === "roll" ? Math.hypot(ball.vx, ball.vy, ball.vz) : 0, !!ball.ground, ball.mat);
@@ -4394,7 +4444,7 @@ function gwStart(area, g, done) {
   cv._shoot = (a, p) => { yaw = a; shoot(p); };
   cv._hole = k => { over.hidden = true; stopCardTimer(); titleB.classList.remove("show"); startHole(k); fly.t = fly.dur; };
   cv._aim = (a, p) => { yaw = a; power = p; };
-  cv._tp = (x, z, a) => { ball.x = x; ball.z = z; ball.y = hAt(x, z) + GR; ball.vx = ball.vy = ball.vz = 0; yaw = a == null ? autoYaw() : a; camYaw = yaw; first = true; state = "aim"; };
+  cv._tp = (x, z, a) => { ball.x = x; ball.z = z; ball.y = hAt(x, z) + GR; { const wy = gmPoolY(H.pools, x, z, ball.y - GR); if (wy != null) { ball.y = Math.max(ball.y, wy - 0.006); ball.wet = 1; ball.wy = wy; } }   /* WASSER: im Becken schwimmend absetzen */ ball.vx = ball.vy = ball.vz = 0; yaw = a == null ? autoYaw() : a; camYaw = yaw; first = true; state = "aim"; };
   cv._free = (o) => { if (!free) toggleFree(); Object.assign(free, o || {}); };
   cv._cam = (p, l) => { manualCam = p ? [p, l] : null; };
   cv._full = () => toggleFull(); cv._final = r => { if (r) results = r; over.hidden = true; finalCard(); }; cv._res = () => results.slice(); cv._back = () => resetBall(); cv._set = o => { if (o.strokes != null) { strokes = o.strokes; updHud(); } };
