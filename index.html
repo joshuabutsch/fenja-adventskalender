@@ -1139,10 +1139,11 @@ const DOORS = [
     oldGame: { type: "match", maxErrors: 4, intro: "Tippe links einen Brauch an und dann rechts das Land. Nach vier Fehlern wird alles neu gemischt.",
       pairs: [["Brathähnchen von KFC an Heiligabend", "Japan"], ["Auf Rollschuhen zur Frühmesse", "Venezuela"], ["Spinnennetze als Baumschmuck", "Ukraine"], ["Ein Holzklotz, der Süßigkeiten „auskackt“", "Katalonien"], ["Riesiger Ziegenbock aus Stroh", "Schweden"], ["Sauna am Heiligabend", "Finnland"], ["Krampus jagt unartige Kinder", "Österreich"], ["Die Hexe Befana bringt Geschenke", "Italien"]] } },
   { day: 5, h: 4, place: "Nordkap", country: "Norwegen", lat: 71.17, lon: 25.78,
-    x: "Polarnacht am Nordkap. Es ist stockdunkel, aber der Weihnachtsmann hat Buchstaben in den Schnee gedrückt. Leuchte mit deiner Taschenlampe, also deinem Finger, und sammle sie ein.",
+    x: "Polarnacht am Nordkap. Über der Klippe tanzt das Nordlicht, und rund um den großen Globus auf dem Plateau hat jemand eine Minigolfbahn in den Schnee gebaut, mit Bobbahn, Lavvu und einer Röhre quer durch die Weltkugel. Der Weihnachtsmann wartet schon neben seinem Schlitten: Auf der Tafel steht sein Spielstand, daneben liegt eine Schokolade für den Sieger. Brauchst du höchstens so viele Schläge wie er, gehört sie dir.",
     fact: "Im Dezember geht hier die Sonne wochenlang gar nicht auf.",
-    escape: "Gerade als du das Wort gelesen hast, geht irgendwo ein Licht aus, und du hörst nur noch Glöckchen in der Ferne. Auf dem Boden liegt eine Schokolade mit einem Buchstaben.",
-    game: { type: "flashlight", word: "RENTIER", decoys: ["B", "U", "A", "O"], hint: "Nicht alle Buchstaben gehören dazu. Gesucht ist, was seinen Schlitten zieht.", intro: "Zieh den Finger über das Dunkel. Deine Lampe leuchtet nur ein kleines Stück. Sammle alle Buchstaben ein. Aber Achtung, nicht alle gehören zum Lösungswort." } },
+    escape: "Dein letzter Ball rollt vom Globus hinab ins Loch, da geht irgendwo ein Licht aus, und du hörst nur noch Glöckchen in der Ferne. Der Schlitten ist weg, aber im Schnee liegt eine Schokolade mit einem Buchstaben.",
+    game: { type: "golfworld", world: "nk1", title: "Minigolf am Nordkap", worldTitle: "Nordkap", maxOver: 0, theme: { flagFn: "norway" } },
+    oldGame: { type: "flashlight", word: "RENTIER", decoys: ["B", "U", "A", "O"], hint: "Nicht alle Buchstaben gehören dazu. Gesucht ist, was seinen Schlitten zieht.", intro: "Zieh den Finger über das Dunkel. Deine Lampe leuchtet nur ein kleines Stück. Sammle alle Buchstaben ein. Aber Achtung, nicht alle gehören zum Lösungswort." } },
   { day: 6, h: 14, place: "Barbados", country: "Karibik", lat: 13.10, lon: -59.62,
     x: "Barbados! Du bist ihm mit dem Elfenboot auf der Spur, da rammt er dich mit seinem Schnellboot. Dein Boot sinkt, und du rettest dich an den Strand. Dort steht eine riesige Sandburg mit einer Minigolfbahn, und im Sand steckt ein Zettel: „Schlag mich auf meiner Bahn, dann verrate ich dir die nächste Spur.“",
     fact: "Barbados ist bekannt für weiße Strände, Meeresschildkröten und Rum. Und Rihanna kommt von hier.",
@@ -4044,6 +4045,11 @@ function gwStart(area, g, done) {
     const P = R.concat(R.slice(1).reverse().map(([a, b]) => [-a, b])); x.fillStyle = "#d52b1e"; x.beginPath();
     P.forEach(([a, b], i) => i ? x.lineTo(cx + a * s, cy + b * s) : x.moveTo(cx + a * s, cy + b * s)); x.closePath(); x.fill(); };
   // HX-END
+  // NK-BEGIN Flagge von Norwegen (theme.flagFn = "norway"): rot mit blauem, weiß gerändertem skandinavischem Kreuz (22:16)
+  if (typeof FLAG !== "undefined" && !FLAG.norway) FLAG.norway = (x, w, h) => { const u = w / 22, v = h / 16;
+    x.fillStyle = "#ba0c2f"; x.fillRect(0, 0, w, h); x.fillStyle = "#ffffff"; x.fillRect(6 * u, 0, 4 * u, h); x.fillRect(0, 6 * v, w, 4 * v);
+    x.fillStyle = "#00205b"; x.fillRect(7 * u, 0, 2 * u, h); x.fillRect(0, 7 * v, w, 2 * v); };
+  // NK-END
   const flagT = canTex(128, 80, (x, w, h) => { if (TH.flagFn && typeof FLAG !== "undefined" && FLAG[TH.flagFn]) FLAG[TH.flagFn](x, w, h); else { x.fillStyle = "#1a5fb4"; x.fillRect(0, 0, w, h); x.strokeStyle = "#fff"; x.lineWidth = h * 0.2; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(w, 0); x.lineTo(0, h); x.stroke(); } });
   // Abschlag: Matte in Spielrichtung, vorn die Ballmarke, hinten die Nummer der Bahn
   const flags = [], MAT_W = 0.62, MAT_L = 0.95, MAT_F = 0.3;
