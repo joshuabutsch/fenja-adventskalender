@@ -1165,10 +1165,11 @@ const DOORS = [
     game: { type: "golfworld", world: "sh1", title: "Minigolf auf St. Helena", worldTitle: "St. Helena", maxOver: 0, theme: { flagFn: "sthelena" } },
     oldGame: { type: "morse", plain: "ADIEU PARIS", hint: "Zwei Wörter. Das erste ist ein französischer Abschiedsgruß, das zweite eine Stadt, die du gut kennst.", intro: "Die Lampe blinkt und piept die Nachricht (Ton an!). Kurz ist ein Punkt, lang ein Strich. Zwischen Buchstaben gibt es eine kurze Pause, zwischen Wörtern eine lange. Du kannst sie so oft abspielen, wie du willst." } },
   { day: 9, h: 21, place: "Reykjavík", country: "Island", lat: 64.15, lon: -21.94,
-    x: "Mitten in Reykjavík steht Jólakötturinn, die riesige Weihnachtskatze aus Tausenden Lichtern. Hier hat der Weihnachtsmann übernachtet, und die 13 Weihnachtsgesellen, Islands frechste Trolle, haben ihm geholfen, seine Spuren zu verwischen. Ein Nachbar hat den Platz gestern und heute fotografiert.",
+    x: "Mitten in Reykjavík steht Jólakötturinn, die riesige Weihnachtskatze aus Tausenden Lichtern. Hier hat der Weihnachtsmann übernachtet, und die 13 Weihnachtsgesellen, Islands frechste Trolle, haben ihm über Nacht eine Minigolfbahn durch die ganze Stadt gebaut, vom Laugavegur bis hinauf zum Kirchturm. Der Weihnachtsmann wartet schon: Auf der Tafel steht sein Spielstand, daneben liegt eine Schokolade für den Sieger. Brauchst du höchstens so viele Schläge wie er, gehört sie dir.",
     fact: "In Island bringen 13 Weihnachtsgesellen (Jólasveinar) in den Nächten vor Weihnachten kleine Geschenke. Und wer zu Weihnachten keine neuen Kleider bekommt, den holt der Legende nach die Weihnachtskatze.",
-    escape: "Hinter der Lichterkatze findest du einen Zettel: „Ohne richtigen Kaffee halte ich das nicht mehr aus!“ Als du aufschaust, ist er schon im Polarlicht verschwunden. Auf dem Zettel liegt eine Schokolade mit einem Buchstaben.",
-    game: { type: "diff", intro: "Oben das Foto von gestern, unten das von heute. Die Weihnachtsgesellen haben über Nacht zehn Dinge verändert. Manche sind winzig. Tippe sie in einem der beiden Fotos an." } },
+    escape: "Dein letzter Ball rollt vom Turm hinab ins Loch. Hinter der Lichterkatze findest du einen Zettel: „Ohne richtigen Kaffee halte ich das nicht mehr aus!“ Als du aufschaust, ist er schon im Polarlicht verschwunden. Auf dem Zettel liegt eine Schokolade mit einem Buchstaben.",
+    game: { type: "golfworld", world: "rk1", title: "Minigolf in Reykjavík", worldTitle: "Reykjavík", maxOver: 0, theme: { flagFn: "iceland" } },
+    oldGame: { type: "diff", intro: "Oben das Foto von gestern, unten das von heute. Die Weihnachtsgesellen haben über Nacht zehn Dinge verändert. Manche sind winzig. Tippe sie in einem der beiden Fotos an." } },
   { day: 10, h: 8, place: "Addis Abeba", country: "Äthiopien", lat: 9.03, lon: 38.74,
     x: "In Äthiopien, wo der Kaffee herkommt, sitzt der Weihnachtsmann bei einer Kaffeezeremonie. Der Gastgeber ist streng: Er verrät dir nur, wohin der Weihnachtsmann will, wenn du den Kaffee gerecht teilst.",
     fact: "Die Region Kaffa in Äthiopien gilt als Heimat des Kaffees. Gekocht wird er in einer Tonkanne, der Jebena.",
@@ -4075,6 +4076,13 @@ function gwStart(area, g, done) {
     x.moveTo(cx + sw * 0.04, top + sh * 0.25); x.lineTo(cx + sw * 0.06, top + sh * 0.33); x.stroke();
     x.restore(); shield(); x.strokeStyle = "#ffffff"; x.lineWidth = Math.max(1, w / 64); x.stroke(); };
   // SH-END
+  // RK-BEGIN Flagge von Island (theme.flagFn = "iceland"): blaues Feld, rotes skandinavisches Kreuz mit weißem Rand (25:18,
+  // Teilung waagerecht 7-1-2-1-14, senkrecht 7-1-2-1-7).
+  if (typeof FLAG !== "undefined" && !FLAG.iceland) FLAG.iceland = (x, w, h) => { const u = w / 25, v = h / 18;
+    x.fillStyle = "#02529c"; x.fillRect(0, 0, w, h);
+    x.fillStyle = "#ffffff"; x.fillRect(7 * u, 0, 4 * u, h); x.fillRect(0, 7 * v, w, 4 * v);
+    x.fillStyle = "#dc1e35"; x.fillRect(8 * u, 0, 2 * u, h); x.fillRect(0, 8 * v, w, 2 * v); };
+  // RK-END
   const flagT = canTex(128, 80, (x, w, h) => { if (TH.flagFn && typeof FLAG !== "undefined" && FLAG[TH.flagFn]) FLAG[TH.flagFn](x, w, h); else { x.fillStyle = "#1a5fb4"; x.fillRect(0, 0, w, h); x.strokeStyle = "#fff"; x.lineWidth = h * 0.2; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(w, 0); x.lineTo(0, h); x.stroke(); } });
   // Abschlag: Matte in Spielrichtung, vorn die Ballmarke, hinten die Nummer der Bahn
   const flags = [], MAT_W = 0.62, MAT_L = 0.95, MAT_F = 0.3;
