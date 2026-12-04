@@ -1149,11 +1149,12 @@ const DOORS = [
     fact: "Barbados ist bekannt für weiße Strände, Meeresschildkröten und Rum. Und Rihanna kommt von hier.",
     escape: "Der Ball fällt ins Loch, und du läufst zur Hängematte zwischen den Palmen. Sie schaukelt noch, aber sie ist leer. Darin liegt eine Schokolade, schon ganz weich von der Sonne. Auf dem Papier steht ein Buchstabe.",
     game: { type: "golfworld", world: "bb2", title: "Minigolf am Strand von Barbados", worldTitle: "Barbados", maxOver: 0, theme: { flagFn: "bbTrident" } }, oldGame: { type: "chart", size: 4, shuffle: 160, peeks: 3, intro: "Tippe auf ein Kartenstück neben der Lücke, um es zu verschieben. Du darfst dir die ganze Karte nur dreimal kurz ansehen." } },
-  { day: 7, secret: true, h: 1, place: "Bergen", country: "Norwegen", lat: 60.39, lon: 5.32,
-    x: "Neue Fotos! Ein Tourist hat den Weihnachtsmann in einer Stadt mit bunten Holzhäusern fotografiert, im Regen. Wo ist das? Am Fischmarkt hat er außerdem einen Zettel mit einem Rätsel verloren.",
+  { day: 7, h: 1, place: "Bergen", country: "Norwegen", lat: 60.39, lon: 5.32,
+    x: "Neue Spur! Ein Tourist hat den Weihnachtsmann in Bergen fotografiert, im Regen zwischen den bunten Holzhäusern von Bryggen. Von der Kaimauer über den Fischmarkt bis hinauf auf den Fløyen führt eine Minigolfbahn, und mittendrin steht eine ganze Stadt aus Lebkuchenhäusern. Der Weihnachtsmann wartet schon am Steg: Auf der Tafel steht sein Spielstand, daneben liegt eine Schokolade für den Sieger. Brauchst du höchstens so viele Schläge wie er, gehört sie dir.",
     fact: "Bergen ist die Stadt mit den bunten Holzhäusern. Es regnet hier an über 200 Tagen im Jahr.",
-    escape: "Am Fischmarkt siehst du gerade noch, wie eine Fischkiste mit Bart auf ein Postschiff getragen wird. Aus der Kiste ist eine Schokolade gefallen, mit einem Buchstaben darauf.",
-    game: { type: "steps", steps: [
+    escape: "Dein letzter Ball rollt vom Fløyen hinab ins Loch. Unten am Fischmarkt siehst du gerade noch, wie eine Fischkiste mit Bart auf ein Postschiff getragen wird. Aus der Kiste ist eine Schokolade gefallen, mit einem Buchstaben darauf.",
+    game: { type: "golfworld", world: "bg1", title: "Minigolf in Bergen", worldTitle: "Bergen", maxOver: 0, theme: { flagFn: "norway" } },
+    oldGame: { type: "steps", steps: [
       { type: "photo", images: ["be1", "be2", "be3"], q: "In welchem Land wurden die Fotos gemacht?", answers: ["norwegen", "norway", "norge"],
         jokers: [["Kontinent", "Europa"], ["Währung", "Krone"], ["Flagge", "flag_no"]], options: ["Schweden", "Dänemark", "Norwegen", "Island"], answer: 2 },
       { type: "riddle", q: "Auf dem Zettel steht: „Ich schwimme nicht mehr, ich hänge zum Trocknen im Wind, und ganz Norwegen isst mich seit tausend Jahren. Was bin ich?“", answers: ["stockfisch", "der stockfisch", "ein stockfisch", "trockenfisch", "klippfisch", "tørrfisk", "torrfisk"], hint: "Ein Fisch, der monatelang auf Holzgestellen an der Luft hängt. Das erste Wort steckt in „Spazierstock“." } ] } },
