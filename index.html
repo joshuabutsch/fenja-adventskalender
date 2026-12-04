@@ -1159,10 +1159,11 @@ const DOORS = [
         jokers: [["Kontinent", "Europa"], ["Währung", "Krone"], ["Flagge", "flag_no"]], options: ["Schweden", "Dänemark", "Norwegen", "Island"], answer: 2 },
       { type: "riddle", q: "Auf dem Zettel steht: „Ich schwimme nicht mehr, ich hänge zum Trocknen im Wind, und ganz Norwegen isst mich seit tausend Jahren. Was bin ich?“", answers: ["stockfisch", "der stockfisch", "ein stockfisch", "trockenfisch", "klippfisch", "tørrfisk", "torrfisk"], hint: "Ein Fisch, der monatelang auf Holzgestellen an der Luft hängt. Das erste Wort steckt in „Spazierstock“." } ] } },
   { day: 8, h: 11, place: "St. Helena", country: "Südatlantik", lat: -15.97, lon: -5.72,
-    x: "Auf St. Helena, der Insel, auf die Napoleon einst verbannt wurde, fängt ein Funker eine Nachricht in Morsezeichen auf. Sie kommt vom Weihnachtsmann und ist an dich gerichtet.",
+    x: "Auf St. Helena, der Insel, auf die Napoleon einst verbannt wurde, fängt ein Funker eine Nachricht in Morsezeichen auf: Der Weihnachtsmann fordert dich heraus. Vom Kai in Jamestown führt eine Minigolfbahn die steile Jacob's Ladder hinauf, vorbei am Wasserfall bis zum Fort auf dem Ladder Hill. Auf der Tafel steht sein Spielstand, daneben liegt eine Schokolade für den Sieger. Brauchst du höchstens so viele Schläge wie er, gehört sie dir.",
     fact: "St. Helena liegt fast 2.000 Kilometer vom nächsten Festland entfernt.",
-    escape: "Bis du die Nachricht entschlüsselt hast, hat er das einzige Postschiff der Insel genommen. Auf dem Funkgerät liegt eine Schokolade mit einem Buchstaben.",
-    game: { type: "morse", plain: "ADIEU PARIS", hint: "Zwei Wörter. Das erste ist ein französischer Abschiedsgruß, das zweite eine Stadt, die du gut kennst.", intro: "Die Lampe blinkt und piept die Nachricht (Ton an!). Kurz ist ein Punkt, lang ein Strich. Zwischen Buchstaben gibt es eine kurze Pause, zwischen Wörtern eine lange. Du kannst sie so oft abspielen, wie du willst." } },
+    escape: "Dein letzter Ball rollt von Jonathans Kopf hinab ins Loch. Unten im Hafen legt gerade das einzige Postschiff der Insel ab, und an der Reling winkt jemand mit roter Mütze. Auf dem Funkgerät am Kai liegt eine Schokolade mit einem Buchstaben.",
+    game: { type: "golfworld", world: "sh1", title: "Minigolf auf St. Helena", worldTitle: "St. Helena", maxOver: 0, theme: { flagFn: "sthelena" } },
+    oldGame: { type: "morse", plain: "ADIEU PARIS", hint: "Zwei Wörter. Das erste ist ein französischer Abschiedsgruß, das zweite eine Stadt, die du gut kennst.", intro: "Die Lampe blinkt und piept die Nachricht (Ton an!). Kurz ist ein Punkt, lang ein Strich. Zwischen Buchstaben gibt es eine kurze Pause, zwischen Wörtern eine lange. Du kannst sie so oft abspielen, wie du willst." } },
   { day: 9, h: 21, place: "Reykjavík", country: "Island", lat: 64.15, lon: -21.94,
     x: "Mitten in Reykjavík steht Jólakötturinn, die riesige Weihnachtskatze aus Tausenden Lichtern. Hier hat der Weihnachtsmann übernachtet, und die 13 Weihnachtsgesellen, Islands frechste Trolle, haben ihm geholfen, seine Spuren zu verwischen. Ein Nachbar hat den Platz gestern und heute fotografiert.",
     fact: "In Island bringen 13 Weihnachtsgesellen (Jólasveinar) in den Nächten vor Weihnachten kleine Geschenke. Und wer zu Weihnachten keine neuen Kleider bekommt, den holt der Legende nach die Weihnachtskatze.",
@@ -4051,6 +4052,29 @@ function gwStart(area, g, done) {
     x.fillStyle = "#ba0c2f"; x.fillRect(0, 0, w, h); x.fillStyle = "#ffffff"; x.fillRect(6 * u, 0, 4 * u, h); x.fillRect(0, 6 * v, w, 4 * v);
     x.fillStyle = "#00205b"; x.fillRect(7 * u, 0, 2 * u, h); x.fillRect(0, 7 * v, w, 2 * v); };
   // NK-END
+  // SH-BEGIN Flagge von St. Helena (theme.flagFn = "sthelena"): Blue Ensign (Union Jack oben am Mast) mit Wappenschild auf der
+  // fliegenden Seite: gelbes Feld oben mit dem Wirebird (Regenpfeifer), unten Schiff vor den Klippen auf blauem Meer (vereinfacht).
+  if (typeof FLAG !== "undefined" && !FLAG.sthelena) FLAG.sthelena = (x, w, h) => {
+    x.fillStyle = "#012169"; x.fillRect(0, 0, w, h);
+    x.save(); x.beginPath(); x.rect(0, 0, w / 2, h / 2); x.clip(); x.scale(0.5, 0.5); FLAG.uk(x, w, h); x.restore();
+    const cx = w * 0.75, top = h * 0.2, sw = w * 0.2, sh = h * 0.6, l = cx - sw / 2, r = cx + sw / 2, mid = top + sh * 0.36;
+    const shield = () => { x.beginPath(); x.moveTo(l, top); x.lineTo(r, top); x.lineTo(r, top + sh * 0.62); x.quadraticCurveTo(r, top + sh * 0.92, cx, top + sh);
+      x.quadraticCurveTo(l, top + sh * 0.92, l, top + sh * 0.62); x.closePath(); };
+    shield(); x.fillStyle = "#ffffff"; x.fill(); x.save(); shield(); x.clip();
+    x.fillStyle = "#f6c21a"; x.fillRect(l, top, sw, mid - top);                                         // gelbes Feld
+    x.fillStyle = "#4aa8e0"; x.fillRect(l, mid, sw, top + sh - mid);                                    // Himmel
+    x.fillStyle = "#1d5fa8"; x.fillRect(l, top + sh * 0.74, sw, sh * 0.3);                              // Meer
+    x.fillStyle = "#6b5a46"; x.beginPath(); x.moveTo(r, mid + sh * 0.06); x.lineTo(r - sw * 0.34, top + sh * 0.76); x.lineTo(r, top + sh * 0.76); x.fill();   // Klippen
+    x.fillStyle = "#3a2a1c"; x.fillRect(cx - sw * 0.28, top + sh * 0.68, sw * 0.42, sh * 0.06);          // Rumpf
+    x.fillStyle = "#ffffff"; [[-0.2, 0.5], [-0.07, 0.44], [0.06, 0.5]].forEach(([dx, t]) => { x.beginPath(); x.moveTo(cx + dx * sw, top + sh * t);
+      x.lineTo(cx + dx * sw, top + sh * 0.67); x.lineTo(cx + (dx + 0.1) * sw, top + sh * 0.67); x.fill(); });   // Segel
+    x.fillStyle = "#6e4a2a"; x.beginPath(); x.ellipse(cx, top + sh * 0.2, sw * 0.16, sh * 0.06, -0.2, 0, 2 * Math.PI); x.fill();   // Wirebird
+    x.fillStyle = "#ffffff"; x.beginPath(); x.ellipse(cx + sw * 0.03, top + sh * 0.22, sw * 0.09, sh * 0.03, -0.2, 0, 2 * Math.PI); x.fill();
+    x.fillStyle = "#6e4a2a"; x.beginPath(); x.arc(cx + sw * 0.17, top + sh * 0.15, sw * 0.06, 0, 2 * Math.PI); x.fill();
+    x.strokeStyle = "#3a2a1c"; x.lineWidth = Math.max(1, w / 120); x.beginPath(); x.moveTo(cx - sw * 0.04, top + sh * 0.25); x.lineTo(cx - sw * 0.08, top + sh * 0.33);
+    x.moveTo(cx + sw * 0.04, top + sh * 0.25); x.lineTo(cx + sw * 0.06, top + sh * 0.33); x.stroke();
+    x.restore(); shield(); x.strokeStyle = "#ffffff"; x.lineWidth = Math.max(1, w / 64); x.stroke(); };
+  // SH-END
   const flagT = canTex(128, 80, (x, w, h) => { if (TH.flagFn && typeof FLAG !== "undefined" && FLAG[TH.flagFn]) FLAG[TH.flagFn](x, w, h); else { x.fillStyle = "#1a5fb4"; x.fillRect(0, 0, w, h); x.strokeStyle = "#fff"; x.lineWidth = h * 0.2; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(w, 0); x.lineTo(0, h); x.stroke(); } });
   // Abschlag: Matte in Spielrichtung, vorn die Ballmarke, hinten die Nummer der Bahn
   const flags = [], MAT_W = 0.62, MAT_L = 0.95, MAT_F = 0.3;
