@@ -1171,10 +1171,11 @@ const DOORS = [
     game: { type: "golfworld", world: "rk1", title: "Minigolf in Reykjavík", worldTitle: "Reykjavík", maxOver: 0, theme: { flagFn: "iceland" } },
     oldGame: { type: "diff", intro: "Oben das Foto von gestern, unten das von heute. Die Weihnachtsgesellen haben über Nacht zehn Dinge verändert. Manche sind winzig. Tippe sie in einem der beiden Fotos an." } },
   { day: 10, h: 8, place: "Addis Abeba", country: "Äthiopien", lat: 9.03, lon: 38.74,
-    x: "In Äthiopien, wo der Kaffee herkommt, sitzt der Weihnachtsmann bei einer Kaffeezeremonie. Der Gastgeber ist streng: Er verrät dir nur, wohin der Weihnachtsmann will, wenn du den Kaffee gerecht teilst.",
+    x: "In Äthiopien, wo der Kaffee herkommt, sitzt der Weihnachtsmann bei einer Kaffeezeremonie im Hochland über Addis Abeba. Rund um eine riesige Jebena, die Tonkanne für den Kaffee, hat jemand eine Minigolfbahn gebaut, und eine Bahn führt sogar mitten in die Kanne hinein. Der Weihnachtsmann stellt seine Tasse ab: Auf der Tafel steht sein Spielstand, daneben liegt eine Schokolade für den Sieger. Brauchst du höchstens so viele Schläge wie er, gehört sie dir.",
     fact: "Die Region Kaffa in Äthiopien gilt als Heimat des Kaffees. Gekocht wird er in einer Tonkanne, der Jebena.",
-    escape: "Während du die letzte Tasse abmisst, schlürft er seine vier Tassen aus, ist hellwach und rennt einfach davon. Neben seiner Tasse liegt eine Schokolade mit einem Buchstaben.",
-    game: { type: "jebena", intro: "In der großen Jebena sind 8 Tassen Kaffee. Der Gastgeber will, dass du genau 4 Tassen für dich und 4 für den Weihnachtsmann abmisst. Du hast nur noch einen Krug für 5 und ein Kännchen für 3 Tassen. Tippe eine Kanne an und dann die, in die du gießen willst. Gegossen wird immer, bis eine Kanne leer oder die andere voll ist." } },
+    escape: "Dein letzter Ball fällt ins Loch. Der Weihnachtsmann schlürft noch schnell seine vier Tassen aus, ist hellwach und rennt einfach davon. Neben seiner Tasse liegt eine Schokolade mit einem Buchstaben.",
+    game: { type: "golfworld", world: "aa1", title: "Minigolf in Addis Abeba", worldTitle: "Addis Abeba", maxOver: 0, theme: { flagFn: "ethiopia" } },
+    oldGame: { type: "jebena", intro: "In der großen Jebena sind 8 Tassen Kaffee. Der Gastgeber will, dass du genau 4 Tassen für dich und 4 für den Weihnachtsmann abmisst. Du hast nur noch einen Krug für 5 und ein Kännchen für 3 Tassen. Tippe eine Kanne an und dann die, in die du gießen willst. Gegossen wird immer, bis eine Kanne leer oder die andere voll ist." } },
   { day: 11, h: 18, place: "Iqaluit", country: "Kanada", lat: 63.75, lon: -68.52,
     x: "In Iqaluit ist es minus 30 Grad. Die Schlittenspuren des Weihnachtsmanns führen auf die zugefrorene Frobisher-Bucht. Bei der Landung hat er drei Geschenke verloren, und ohne sie fliegt er nicht weiter. Wenn du sie zuerst findest, muss er auf dich warten!",
     fact: "Iqaluit ist die Hauptstadt von Nunavut, dem Land der Inuit. Die Steinmännchen der Inuit heißen Inukshuk und zeigen den Weg.",
@@ -3853,9 +3854,15 @@ function gwStart(area, g, done) {
         x.lineTo(W2, -10); x.closePath(); x.fill(); }
       const hg = x.createLinearGradient(0, base - amp * 0.35, 0, base + 30); hg.addColorStop(0, "rgba(214,230,245,0)"); hg.addColorStop(1, "rgba(214,230,245," + hazeA + ")"); x.fillStyle = hg; x.fillRect(0, 0, W2, H2);
       x.restore(); };
+    // AA-BEGIN Hochland-Horizont (theme.horizon = "highland"): Ketten ohne Schnee, blaugrün im Dunst (Entoto, Simien)
+    if (TH.horizon === "highland") { ridge(300, 230, 0.58, 64, ["#7f9fb4", "#adc6d4", "#6c8ca2"], null, 0, 0.7);
+      ridge(355, 150, 0.55, 64, ["#5f8a86", "#93b3a8", "#4f7a74"], null, 0, 0.6);
+      ridge(410, 85, 0.5, 128, ["#4f7a4a", "#7c9c6a", "#41693e"], null, 0, 0.5); } else {
+    // AA-END
     ridge(310, 250, 0.58, 64, ["#8299ba", "#b3c6dc", "#6e86a8"], "rgba(250,252,255,1)", 0.5, 0.7);
     ridge(360, 160, 0.55, 64, ["#5a7397", "#93a9c4", "#4b6386"], "rgba(244,248,253,0.98)", 0.45, 0.6);
     ridge(410, 90, 0.5, 128, ["#3f5a62", "#71898f", "#33494f"], "rgba(236,243,248,0.9)", 0.3, 0.55);
+    } // AA
     // BB-BEGIN Meereshorizont (theme.horizon = "sea"): ruhige Wasserlinie, ein paar ferne grüne Inseln, Dunst; statt der Bergketten
     if (TH.horizon === "sea") { x.clearRect(0, 0, W2, H2); const HY = 350;
       const sea = x.createLinearGradient(0, HY, 0, H2); sea.addColorStop(0, "#d4eff8"); sea.addColorStop(0.25, "#9fd6ea"); sea.addColorStop(1, "#5fb7da"); x.fillStyle = sea; x.fillRect(0, HY, W2, H2 - HY);
@@ -4083,6 +4090,18 @@ function gwStart(area, g, done) {
     x.fillStyle = "#ffffff"; x.fillRect(7 * u, 0, 4 * u, h); x.fillRect(0, 7 * v, w, 4 * v);
     x.fillStyle = "#dc1e35"; x.fillRect(8 * u, 0, 2 * u, h); x.fillRect(0, 8 * v, w, 2 * v); };
   // RK-END
+  // AA-BEGIN Flagge von Äthiopien (theme.flagFn = "ethiopia"): drei waagerechte Streifen Grün, Gelb, Rot, in der Mitte eine blaue
+  // Scheibe mit gelbem Pentagramm (Linienstern) und fünf gelben Strahlen zwischen den Zacken (Seitenverhältnis 2:1).
+  if (typeof FLAG !== "undefined" && !FLAG.ethiopia) FLAG.ethiopia = (x, w, h) => { const s = h / 3;
+    x.fillStyle = "#078930"; x.fillRect(0, 0, w, s + 1); x.fillStyle = "#fcdd09"; x.fillRect(0, s, w, s + 1);
+    x.fillStyle = "#da121a"; x.fillRect(0, 2 * s, w, h - 2 * s);
+    const cx = w / 2, cy = h / 2, R = h * 0.36; x.fillStyle = "#0f47af"; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fill();
+    const r = R * 0.78, P = []; for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; P.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+    x.strokeStyle = "#fcdd09"; x.lineWidth = Math.max(1.2, h * 0.03); x.lineJoin = "miter"; x.beginPath();
+    for (let k = 0; k <= 5; k++) { const q = P[(k * 2) % 5]; if (k) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); } x.closePath(); x.stroke();
+    x.lineWidth = Math.max(1, h * 0.022); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k + 0.5) * 2 * Math.PI / 5;
+      x.beginPath(); x.moveTo(cx + r * 0.42 * Math.cos(a), cy + r * 0.42 * Math.sin(a)); x.lineTo(cx + r * 0.98 * Math.cos(a), cy + r * 0.98 * Math.sin(a)); x.stroke(); } };
+  // AA-END
   const flagT = canTex(128, 80, (x, w, h) => { if (TH.flagFn && typeof FLAG !== "undefined" && FLAG[TH.flagFn]) FLAG[TH.flagFn](x, w, h); else { x.fillStyle = "#1a5fb4"; x.fillRect(0, 0, w, h); x.strokeStyle = "#fff"; x.lineWidth = h * 0.2; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(w, 0); x.lineTo(0, h); x.stroke(); } });
   // Abschlag: Matte in Spielrichtung, vorn die Ballmarke, hinten die Nummer der Bahn
   const flags = [], MAT_W = 0.62, MAT_L = 0.95, MAT_F = 0.3;
@@ -4186,6 +4205,10 @@ function gwStart(area, g, done) {
     const b = H.bounds, cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3]) / 2, S = Math.max(b[2] - b[0], b[3] - b[1]);
     const ovPos = new T3.Vector3(cx + SUN.x * S * 0.3, Math.max(H.start[1], H.cup[1]) + S * 0.55 + 4, cz + S * 0.6);
     fly = { t: 0, dur: 4.5 + Math.min(4, S / 12), ov: ovPos, look: new T3.Vector3(cx, (H.start[1] + H.cup[1]) / 2, cz), from: fromAbove ? cam.position.clone() : null, fromLook: fromAbove ? camLook.clone() : null };
+    // AA-BEGIN Vorbeiflug in einem geschlossenen Körper (meta.holes[i].flyIn = [x, y, z, lx, ly, lz], Bahn 8 im Bauch der Jebena): Übersicht
+    // innen statt hoch über der Bahn und ohne Anflug von außen (Schnitt), sonst fährt die Kamera durch Schale und Böden.
+    if (H.flyIn) { const q = H.flyIn; fly.ov = new T3.Vector3(q[0], q[1], q[2]); fly.look = new T3.Vector3(q[3], q[4], q[5]); fly.from = null; fly.fromLook = null; }
+    // AA-END
     if (again) { state = "aim"; camBlendT = 0; } else { state = "fly"; showName(`Bahn ${i + 1}: ${H.name}`, `Weihnachtsmann: ${gwSch(H.par)}`); /* SANTA */ } }
   function fitShadow(bb, y) { const b = bb || H.bounds, cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3]) / 2, R = Math.hypot(b[2] - b[0], b[3] - b[1]) / 2 + 5, cy = y != null ? y : (H.start[1] + H.cup[1]) / 2;
     sun.target.position.set(cx, cy, cz); sun.position.set(cx + SUN.x * 120, cy + SUN.y * 120, cz + SUN.z * 120); Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 20, far: 260 }); sun.shadow.camera.updateProjectionMatrix(); renderer.shadowMap.needsUpdate = true; }
@@ -4432,10 +4455,18 @@ function gwStart(area, g, done) {
       if (u < 0.4) { const k = u / 0.4, e = k * k * (3 - 2 * k); want = fly.from ? fly.from.clone().lerp(fly.ov, envE(k)) : fly.ov.clone(); look = fly.fromLook ? fly.fromLook.clone().lerp(fly.look, envE(k)) : fly.look.clone(); } // ENV: weich auslaufen statt hartem Halt bei e * 1,4 = 1
       else { const k = (u - 0.4) / 0.6, e = k * k * (3 - 2 * k); want = fly.ov.clone().lerp(back, e); want.y += Math.sin(e * Math.PI) * 2; look = fly.look.clone().lerp(backLook, e); }
       { // Über dem Boden bleiben (sofort) und bei verstellter Sicht etwas steigen (höchstens 6 m und gemächlich: früher sprang die Kamera hier um bis zu 30 m)
-        const raw = want.clone(); camClamp(raw, 0.6); const must = raw.y - want.y; if (u < 0.93) clearView(raw, look, u < 0.4 ? 1 : 1 - (u - 0.4) / 0.53); const need = Math.min(raw.y - want.y, must + 6);
+        const raw = want.clone(); if (H.flyIn) envLift(raw); else camClamp(raw, 0.6); /* AA: flyIn ohne Höhenraster (obere Ebene) */ const must = raw.y - want.y; if (u < 0.93 && !H.flyIn) clearView(raw, look, u < 0.4 ? 1 : 1 - (u - 0.4) / 0.53); const need = Math.min(raw.y - want.y, must + 6);
         flyLift = envFlyLift(flyLift, need, must, dt); want.y += flyLift; } // ENV: Absinken mit begrenzter Beschleunigung (vorher Knick im Tempo)
       camPos.copy(want); camLook.copy(look); if (u >= 1) { state = "aim"; occF = 1; anc.init = false; camLift = 0; camBlendT = 0; if (H.tip && results[hi] == null) showToast(H.tip); } }
-    else if (free) { const gT = Math.max(hgAt(free.tx, free.tz), hAt(free.tx, free.tz)); if (CFON && gT > -50 && free.ty < gT) free.ty = gT;   // LU: Blickziel nie unter dem Gelände (Schieben bis an den Rand); envFree glättet den Übergang
+    else if (free) {
+      // AA-BEGIN Freikamera in einem geschlossenen Körper (meta.holes[i].freeIn = [cx, cy, cz, rh, rv]: Innenraum als Ellipsoid, Bauch der Jebena):
+      // liegt das Blickziel innen, wird der Abstand so begrenzt, dass die Kamera innen bleibt (sonst steht sie bei großem Abstand außerhalb der Schale).
+      if (H.freeIn) { const q = H.freeIn, px = (free.tx - q[0]) / q[3], py = (free.ty - q[1]) / q[4], pz = (free.tz - q[2]) / q[3], C0 = px * px + py * py + pz * pz - 1;
+        if (C0 < 0) { let sm = 1e9; for (const pa of [free.pitch, 1.5]) { const cp = Math.cos(pa), dx = -Math.cos(free.yaw) * cp / q[3], dy = Math.sin(pa) / q[4], dz = -Math.sin(free.yaw) * cp / q[3];
+            const A = dx * dx + dy * dy + dz * dz, B = 2 * (px * dx + py * dy + pz * dz); sm = Math.min(sm, (-B + Math.sqrt(B * B - 4 * A * C0)) / (2 * A)); }
+          if (free.dist > sm - 1.0) free.dist = Math.max(1.2, sm - 1.0); } }
+      // AA-END
+      const gT = Math.max(hgAt(free.tx, free.tz), hAt(free.tx, free.tz)); if (CFON && gT > -50 && free.ty < gT) free.ty = gT;   // LU: Blickziel nie unter dem Gelände (Schieben bis an den Rand); envFree glättet den Übergang
       const cp = Math.cos(free.pitch); want = new T3.Vector3(free.tx - Math.cos(free.yaw) * cp * free.dist, free.ty + Math.sin(free.pitch) * free.dist, free.tz - Math.sin(free.yaw) * cp * free.dist); camClamp(want, 0.4); look = new T3.Vector3(free.tx, free.ty, free.tz);
       const k = Math.min(1, dt * 10); envFree(look, k, dt); } // ENV: weich in Kugelkoordinaten, frei von Körpern (vorher camPos.lerp quer durch alles)
     else if (state === "cannon") { const q = canC.q, sx = -q.h[1], sz = q.h[0], hx = q.h[0], hz = q.h[1], sd = W > Hh ? 4.2 : 3.0;   // schräg hinter der Kanone: das ganze Rohr im Bild
