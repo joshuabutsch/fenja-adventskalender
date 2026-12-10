@@ -1189,10 +1189,11 @@ const DOORS = [
     game: { type: "golfworld", world: "ek1", title: "Minigolf in Jekaterinburg", worldTitle: "Jekaterinburg", maxOver: 0, theme: { flagFn: "russia" } },
     oldGame: { type: "rails", intro: "Tippe ein Gleisstück an, um es zu drehen. Lege eine durchgehende Strecke von deiner Draisine links bis zu seinem Zug rechts. Nicht jedes Stück wird gebraucht. Wenn du glaubst, dass alles passt, starte die Testfahrt." } },
   { day: 13, h: 15, place: "Bermuda", country: "Nordatlantik", lat: 32.30, lon: -64.78,
-    x: "Auf Bermuda wurde eine Flaschenpost gefunden, verschlüsselt wie immer. Danach musst du mit dem Boot hinterher, mitten durchs berühmte Dreieck.",
+    x: "Auf Bermuda wurde eine Flaschenpost gefunden: Der Weihnachtsmann wartet am rosa Strand. Von dort führt eine Minigolfbahn durchs Mondtor, über weiße Stufendächer und die Korallenlagune bis zum Leuchtturm und weiter in ein altes Schiffswrack. Auf der Tafel steht sein Spielstand, daneben liegt eine Schokolade für den Sieger. Brauchst du höchstens so viele Schläge wie er, gehört sie dir.",
     fact: "Rosa Strände und eines der bekanntesten Rätsel der Seefahrt.",
-    escape: "Kaum bist du aus den Strudeln heraus, verschwindet sein Boot im Nebel. Wo auch sonst, hier im Dreieck. Auf dem Wasser treibt eine gut verpackte Schokolade mit einem Buchstaben.",
-    game: { type: "steps", steps: [
+    escape: "Dein letzter Ball fällt mitten im Bermuda-Dreieck ins Loch. Da verschwindet sein Boot im Nebel. Wo auch sonst, hier im Dreieck. Auf dem Wasser treibt eine gut verpackte Schokolade mit einem Buchstaben.",
+    game: { type: "golfworld", world: "bm1", title: "Minigolf auf Bermuda", worldTitle: "Bermuda", maxOver: 0, theme: { flagFn: "bermuda" } },
+    oldGame: { type: "steps", steps: [
       { type: "cipher", plain: "IM DREIECK WARTET MEIN BOOT", shift: 7, clue: "Die Flaschenpost ist verschlüsselt. Jeder Buchstabe wurde um gleich viele Stellen im Alphabet verschoben. Wie viele, musst du selbst herausfinden.", hint: "Das erste Wort hat nur zwei Buchstaben. Probier mit der Scheibe, bei welcher Verschiebung daraus ein echtes Wort wird." },
       { type: "course", intro: "Steuere dein Boot vom rosa Strand bis zum Leuchtturm, wo sein Boot ankert. Wische übers Meer oder nimm die Pfeile. Im Dreieck lauern unsichtbare Strudel. Gerätst du in einen, spült er dich zurück an den Strand, und du siehst ihn danach nicht mehr. Merk dir gut, wo sie waren!" } ] } },
   { day: 14, h: 2, place: "Lofoten", country: "Norwegen", lat: 68.23, lon: 14.57,
@@ -4111,6 +4112,30 @@ function gwStart(area, g, done) {
     x.fillStyle = "#ffffff"; x.fillRect(0, 0, w, s + 1); x.fillStyle = "#0039a6"; x.fillRect(0, s, w, s + 1);
     x.fillStyle = "#d52b1e"; x.fillRect(0, 2 * s, w, h - 2 * s); };
   // EK-END
+  // BM-BEGIN Flagge Bermudas (theme.flagFn = "bermuda"): rote Flagge, Union Jack oben links, Wappen rechts (weißer Schild, grüner
+  // Grund, roter Löwe hält einen kleinen Schild mit dem Schiffbruch der Sea Venture), vereinfacht.
+  if (typeof FLAG !== "undefined" && !FLAG.bermuda) FLAG.bermuda = (x, w, h) => {
+    x.fillStyle = "#c8102e"; x.fillRect(0, 0, w, h);
+    x.save(); x.beginPath(); x.rect(0, 0, w / 2, h / 2); x.clip(); x.scale(0.5, 0.5); FLAG.uk(x, w, h); x.restore();
+    const cx = w * 0.75, top = h * 0.24, sw = w * 0.2, sh = h * 0.56, l = cx - sw / 2, r = cx + sw / 2;
+    const shield = () => { x.beginPath(); x.moveTo(l, top); x.lineTo(r, top); x.lineTo(r, top + sh * 0.6); x.quadraticCurveTo(r, top + sh * 0.92, cx, top + sh);
+      x.quadraticCurveTo(l, top + sh * 0.92, l, top + sh * 0.6); x.closePath(); };
+    shield(); x.fillStyle = "#ffffff"; x.fill(); x.save(); shield(); x.clip();
+    x.fillStyle = "#3a9a3a"; x.fillRect(l, top + sh * 0.74, sw, sh * 0.3);                               // grüner Grund
+    x.fillStyle = "#c8102e";                                                                               // Löwe (sitzend, nach links)
+    x.beginPath(); x.ellipse(cx + sw * 0.1, top + sh * 0.58, sw * 0.2, sh * 0.15, 0.3, 0, 2 * Math.PI); x.fill();      // Rumpf
+    x.beginPath(); x.arc(cx - sw * 0.1, top + sh * 0.34, sw * 0.13, 0, 2 * Math.PI); x.fill();                        // Kopf mit Mähne
+    x.fillRect(cx + sw * 0.0, top + sh * 0.66, sw * 0.09, sh * 0.1); x.fillRect(cx + sw * 0.2, top + sh * 0.66, sw * 0.09, sh * 0.1);   // Beine
+    x.lineWidth = Math.max(1, sw * 0.05); x.strokeStyle = "#c8102e"; x.beginPath(); x.moveTo(cx + sw * 0.28, top + sh * 0.6);
+    x.quadraticCurveTo(cx + sw * 0.48, top + sh * 0.5, cx + sw * 0.38, top + sh * 0.3); x.stroke();                // Schwanz
+    const ql = cx - sw * 0.36, qt = top + sh * 0.42, qw = sw * 0.3, qh = sh * 0.3;                                    // kleiner Schild
+    x.fillStyle = "#ffffff"; x.strokeStyle = "#8a6a2a"; x.lineWidth = Math.max(1, sw * 0.025);
+    x.beginPath(); x.moveTo(ql, qt); x.lineTo(ql + qw, qt); x.lineTo(ql + qw, qt + qh * 0.6); x.lineTo(ql + qw / 2, qt + qh); x.lineTo(ql, qt + qh * 0.6); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = "#4aa8e0"; x.fillRect(ql + qw * 0.1, qt + qh * 0.55, qw * 0.8, qh * 0.12);                       // Meer
+    x.fillStyle = "#5a3a1a"; x.fillRect(ql + qw * 0.2, qt + qh * 0.45, qw * 0.6, qh * 0.12);                       // Schiff
+    x.fillRect(ql + qw * 0.48, qt + qh * 0.12, qw * 0.05, qh * 0.34);                                              // Mast
+    x.restore(); shield(); x.strokeStyle = "#f2c14e"; x.lineWidth = Math.max(1, w * 0.008); x.stroke(); };
+  // BM-END
   // AA-BEGIN Flagge von Äthiopien (theme.flagFn = "ethiopia"): drei waagerechte Streifen Grün, Gelb, Rot, in der Mitte eine blaue
   // Scheibe mit gelbem Pentagramm (Linienstern) und fünf gelben Strahlen zwischen den Zacken (Seitenverhältnis 2:1).
   if (typeof FLAG !== "undefined" && !FLAG.ethiopia) FLAG.ethiopia = (x, w, h) => { const s = h / 3;
