@@ -1203,10 +1203,11 @@ const DOORS = [
     game: { type: "golfworld", world: "lf1", title: "Minigolf auf den Lofoten", worldTitle: "Lofoten", maxOver: 0, theme: { flagFn: "norway" } },
     oldGame: { type: "stars", rounds: [3, 4, 5, 6, 7, 8], intro: "Die Sterne leuchten in einer Reihenfolge auf. Merk sie dir und tippe sie genauso nach. Sechs Runden, jede ein Stern mehr und ein bisschen schneller." } },
   { day: 15, h: 12, place: "Ascension", country: "Südatlantik", lat: -7.95, lon: -14.36,
-    x: "Auf Ascension mitten im Ozean stehen echte Raumfahrt-Antennen. Der Weihnachtsmann hat eine Nachricht über einen Satelliten geschickt, aber die Relais der Insel sind völlig verstellt.",
+    x: "Auf Ascension mitten im Ozean stehen echte Raumfahrt-Antennen. Der Weihnachtsmann hat über einen Satelliten eine Herausforderung geschickt: Von der Rollbahn über den Schildkrötenstrand und durch eine Lavaröhre führt eine Minigolfbahn bis in die Radarkuppel und hinauf auf die große Parabolschale. Auf der Tafel steht sein Spielstand, daneben liegt eine Schokolade für den Sieger. Brauchst du höchstens so viele Schläge wie er, gehört sie dir.",
     fact: "Auf der Insel stehen Antennen, die Raketen und Satelliten verfolgen.",
-    escape: "Durch das Fenster der Funkstation siehst du einen Schlitten mit Raketenantrieb abheben. Auf dem Funkpult liegt eine Schokolade mit einem Buchstaben.",
-    game: { type: "beam", message: "HO HO HO, KLEINE ELFE. GUT GEMACHT! ICH BIN SCHON WEITER RICHTUNG NORDEN, DORT WARTET EIN SCHLOSS AUF EINEM ALTEN VULKAN. BIS BALD!", intro: "Ein Satellit mit Weihnachtsmütze schickt die Nachricht des Weihnachtsmanns zur Insel. Sie kommt aber erst durch, wenn alle drei Funkstationen gleichzeitig Signal haben. Tippe die Relais an: Jedes kann den Strahl nach links oder rechts umlenken oder ihn als Schüssel einfach durchlassen. Die blauen Glasprismen teilen den Strahl in zwei. Vulkankegel halten ihn auf." } },
+    escape: "Dein letzter Ball fällt oben am Dew Pond ins Loch. Durch das Fenster der Funkstation siehst du einen Schlitten mit Raketenantrieb abheben. Auf dem Funkpult liegt eine Schokolade mit einem Buchstaben.",
+    game: { type: "golfworld", world: "ac1", title: "Minigolf auf Ascension", worldTitle: "Ascension", maxOver: 0, theme: { flagFn: "ascension" } },
+    oldGame: { type: "beam", message: "HO HO HO, KLEINE ELFE. GUT GEMACHT! ICH BIN SCHON WEITER RICHTUNG NORDEN, DORT WARTET EIN SCHLOSS AUF EINEM ALTEN VULKAN. BIS BALD!", intro: "Ein Satellit mit Weihnachtsmütze schickt die Nachricht des Weihnachtsmanns zur Insel. Sie kommt aber erst durch, wenn alle drei Funkstationen gleichzeitig Signal haben. Tippe die Relais an: Jedes kann den Strahl nach links oder rechts umlenken oder ihn als Schüssel einfach durchlassen. Die blauen Glasprismen teilen den Strahl in zwei. Vulkankegel halten ihn auf." } },
   { day: 16, h: 22, place: "Edinburgh", country: "Schottland", lat: 55.95, lon: -3.19,
     x: "Erste Spur in Großbritannien! In Schottland wurde das Golfspiel erfunden, und genau hier, auf einer verschneiten Minigolfbahn unter dem Schloss, wartet der Weihnachtsmann mit einer Wette: Er hat die Bahn schon gespielt. Brauchst du höchstens so viele Schläge wie er, bekommst du seine nächste Spur.",
     fact: "Golf stammt aus Schottland. Schon 1457 wollte König Jakob II. es verbieten, weil seine Soldaten lieber Golf spielten, statt Bogenschießen zu üben.",
@@ -4137,6 +4138,29 @@ function gwStart(area, g, done) {
     x.fillRect(ql + qw * 0.48, qt + qh * 0.12, qw * 0.05, qh * 0.34);                                              // Mast
     x.restore(); shield(); x.strokeStyle = "#f2c14e"; x.lineWidth = Math.max(1, w * 0.008); x.stroke(); };
   // BM-END
+  // AC-BEGIN Flagge von Ascension (theme.flagFn = "ascension"): Blue Ensign (Union Jack oben am Mast) mit Wappenschild auf der
+  // fliegenden Seite: blaues Meer, grüner Berg (Green Mountain) mit weißer Brandung, zwei grüne Meeresschildkröten, darüber drei
+  // Rußseeschwalben im hellen Himmel (vereinfacht).
+  if (typeof FLAG !== "undefined" && !FLAG.ascension) FLAG.ascension = (x, w, h) => {
+    x.fillStyle = "#012169"; x.fillRect(0, 0, w, h);
+    x.save(); x.beginPath(); x.rect(0, 0, w / 2, h / 2); x.clip(); x.scale(0.5, 0.5); FLAG.uk(x, w, h); x.restore();
+    const cx = w * 0.75, top = h * 0.2, sw = w * 0.21, sh = h * 0.6, l = cx - sw / 2, r = cx + sw / 2;
+    const shield = () => { x.beginPath(); x.moveTo(l, top); x.lineTo(r, top); x.lineTo(r, top + sh * 0.62); x.quadraticCurveTo(r, top + sh * 0.92, cx, top + sh);
+      x.quadraticCurveTo(l, top + sh * 0.92, l, top + sh * 0.62); x.closePath(); };
+    shield(); x.fillStyle = "#ffffff"; x.fill(); x.save(); shield(); x.clip();
+    x.fillStyle = "#8fd0f0"; x.fillRect(l, top, sw, sh);                                                // Himmel
+    x.fillStyle = "#1d5fa8"; x.fillRect(l, top + sh * 0.62, sw, sh * 0.4);                              // Meer
+    x.fillStyle = "#2e8b3a"; x.beginPath(); x.moveTo(l - 1, top + sh * 0.64); x.quadraticCurveTo(cx - sw * 0.2, top + sh * 0.28, cx, top + sh * 0.3);
+    x.quadraticCurveTo(cx + sw * 0.25, top + sh * 0.32, r + 1, top + sh * 0.64); x.closePath(); x.fill();         // grüner Berg
+    x.strokeStyle = "#ffffff"; x.lineWidth = Math.max(1, h * 0.02); x.beginPath(); x.moveTo(l, top + sh * 0.66); x.lineTo(r, top + sh * 0.66); x.stroke();   // Brandung
+    x.fillStyle = "#3f7a3a"; [[-0.2, 0.8], [0.2, 0.8]].forEach(([dx, t]) => { const px = cx + dx * sw, py = top + sh * t;
+      x.beginPath(); x.ellipse(px, py, sw * 0.13, sh * 0.06, 0, 0, 2 * Math.PI); x.fill();                    // Panzer
+      x.beginPath(); x.arc(px + sw * 0.15 * Math.sign(dx || 1), py - sh * 0.01, sw * 0.04, 0, 2 * Math.PI); x.fill(); });   // Kopf
+    x.strokeStyle = "#1a1a1a"; x.lineWidth = Math.max(1, w / 110); [[-0.22, 0.12], [0.0, 0.08], [0.2, 0.14]].forEach(([dx, t]) => {
+      const px = cx + dx * sw, py = top + sh * t; x.beginPath(); x.moveTo(px - sw * 0.09, py - sh * 0.02); x.quadraticCurveTo(px - sw * 0.03, py - sh * 0.04, px, py);
+      x.quadraticCurveTo(px + sw * 0.03, py - sh * 0.04, px + sw * 0.09, py - sh * 0.02); x.stroke(); });       // Seeschwalben
+    x.restore(); shield(); x.strokeStyle = "#f2c14e"; x.lineWidth = Math.max(1, w / 64); x.stroke(); };
+  // AC-END
   // AA-BEGIN Flagge von Äthiopien (theme.flagFn = "ethiopia"): drei waagerechte Streifen Grün, Gelb, Rot, in der Mitte eine blaue
   // Scheibe mit gelbem Pentagramm (Linienstern) und fünf gelben Strahlen zwischen den Zacken (Seitenverhältnis 2:1).
   if (typeof FLAG !== "undefined" && !FLAG.ethiopia) FLAG.ethiopia = (x, w, h) => { const s = h / 3;
