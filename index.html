@@ -1212,7 +1212,7 @@ const DOORS = [
     x: "Erste Spur in Großbritannien! In Schottland wurde das Golfspiel erfunden, und genau hier, auf einer verschneiten Minigolfbahn unter dem Schloss, wartet der Weihnachtsmann mit einer Wette: Er hat die Bahn schon gespielt. Brauchst du höchstens so viele Schläge wie er, bekommst du seine nächste Spur.",
     fact: "Golf stammt aus Schottland. Schon 1457 wollte König Jakob II. es verbieten, weil seine Soldaten lieber Golf spielten, statt Bogenschießen zu üben.",
     escape: "Du lochst den letzten Ball ein und drehst dich um, aber er ist schon in einer Dudelsack-Parade verschwunden. Im Loch der letzten Bahn liegt eine Schokolade mit einem Buchstaben.",
-    game: { type: "golfworld", world: "ec2", title: "Minigolf in Edinburgh Castle", worldTitle: "Edinburgh Castle", maxOver: 0 }, oldGame: { type: "golf", maxStrokes: 13, intro: "Ziehe vom Ball weg nach hinten und lass los, um zu schlagen: Je weiter du ziehst, desto fester der Schlag. Auf Eis rollt der Ball weiter, im Schnee bleibt er schneller liegen, Zuckerstangen lassen ihn abprallen. Fällt er in den Teich, gibt es einen Strafschlag. Für alle drei Bahnen hast du zusammen 13 Schläge." } },
+    game: { type: "golfworld", world: "ed1", title: "Minigolf in Edinburgh", worldTitle: "Edinburgh", maxOver: 0, theme: { flagFn: "scotland" } }, oldGame: { type: "golf", maxStrokes: 13, intro: "Ziehe vom Ball weg nach hinten und lass los, um zu schlagen: Je weiter du ziehst, desto fester der Schlag. Auf Eis rollt der Ball weiter, im Schnee bleibt er schneller liegen, Zuckerstangen lassen ihn abprallen. Fällt er in den Teich, gibt es einen Strafschlag. Für alle drei Bahnen hast du zusammen 13 Schläge." } },
   { day: 17, h: 9, place: "Kinshasa", country: "Kongo", lat: -4.32, lon: 15.31,
     x: "Der Weihnachtsmann paddelt den Kongo hinunter. Du musst hinterher, aber zwischen dir und seinem Kanu liegen Krokodilsümpfe und ein reißender Fluss.",
     fact: "Der Kongo führt nach dem Amazonas das meiste Wasser der Welt. Er ist außerdem der tiefste Fluss der Erde.",
@@ -4161,6 +4161,12 @@ function gwStart(area, g, done) {
       x.quadraticCurveTo(px + sw * 0.03, py - sh * 0.04, px + sw * 0.09, py - sh * 0.02); x.stroke(); });       // Seeschwalben
     x.restore(); shield(); x.strokeStyle = "#f2c14e"; x.lineWidth = Math.max(1, w / 64); x.stroke(); };
   // AC-END
+  // ED-BEGIN Flagge von Schottland (theme.flagFn = "scotland"): Saltire, weißes Andreaskreuz auf Blau (#005EB8).
+  if (typeof FLAG !== "undefined" && !FLAG.scotland) FLAG.scotland = (x, w, h) => {
+    x.fillStyle = "#005eb8"; x.fillRect(0, 0, w, h);
+    const t = Math.min(w, h) * 0.2; x.strokeStyle = "#ffffff"; x.lineWidth = t; x.lineCap = "butt";
+    x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(w, 0); x.lineTo(0, h); x.stroke(); };
+  // ED-END
   // AA-BEGIN Flagge von Äthiopien (theme.flagFn = "ethiopia"): drei waagerechte Streifen Grün, Gelb, Rot, in der Mitte eine blaue
   // Scheibe mit gelbem Pentagramm (Linienstern) und fünf gelben Strahlen zwischen den Zacken (Seitenverhältnis 2:1).
   if (typeof FLAG !== "undefined" && !FLAG.ethiopia) FLAG.ethiopia = (x, w, h) => { const s = h / 3;
