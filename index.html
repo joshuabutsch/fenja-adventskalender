@@ -1214,10 +1214,11 @@ const DOORS = [
     escape: "Du lochst den letzten Ball ein und drehst dich um, aber er ist schon in einer Dudelsack-Parade verschwunden. Im Loch der letzten Bahn liegt eine Schokolade mit einem Buchstaben.",
     game: { type: "golfworld", world: "ed1", title: "Minigolf in Edinburgh", worldTitle: "Edinburgh", maxOver: 0, theme: { flagFn: "scotland" } }, oldGame: { type: "golf", maxStrokes: 13, intro: "Ziehe vom Ball weg nach hinten und lass los, um zu schlagen: Je weiter du ziehst, desto fester der Schlag. Auf Eis rollt der Ball weiter, im Schnee bleibt er schneller liegen, Zuckerstangen lassen ihn abprallen. Fällt er in den Teich, gibt es einen Strafschlag. Für alle drei Bahnen hast du zusammen 13 Schläge." } },
   { day: 17, h: 9, place: "Kinshasa", country: "Kongo", lat: -4.32, lon: 15.31,
-    x: "Der Weihnachtsmann paddelt den Kongo hinunter. Du musst hinterher, aber zwischen dir und seinem Kanu liegen Krokodilsümpfe und ein reißender Fluss.",
+    x: "Der Weihnachtsmann ist in Kinshasa am großen Kongo-Fluss. Von der Rumba-Bühne über den bunten Pagne-Markt und den Pirogen-Hafen führt eine Minigolfbahn bis in den Regenwald, durch einen hohlen Baumstamm und über Lianenbrücken hinauf in die Baumkrone. Er wartet schon am Steg: Auf der Tafel steht sein Spielstand, daneben liegt eine Schokolade für den Sieger. Brauchst du höchstens so viele Schläge wie er, gehört sie dir.",
     fact: "Der Kongo führt nach dem Amazonas das meiste Wasser der Welt. Er ist außerdem der tiefste Fluss der Erde.",
-    escape: "Als du am anderen Ufer ankommst, ist er schon um die Flussbiegung verschwunden. Aber am Steg liegt eine Schokolade mit einem Buchstaben.",
-    game: { type: "cross", intro: "Hüpfe Reihe für Reihe ans andere Ufer: Tippe aufs Bild, um nach vorn zu springen, wische zur Seite, um auszuweichen, oder nimm die Pfeile. Im Sumpf darfst du keinem Krokodil zu nahe kommen. Im Fluss kannst du nur auf Baumstämmen, Nilpferden und Seerosen stehen, und die Nilpferde und Seerosen tauchen ab und zu unter. Treibst du aus dem Bild, fällst du ins Wasser." } },
+    escape: "Dein letzter Ball rollt von der Tour de l'Échangeur hinab ins Loch. Als du dich umdrehst, paddelt er schon um die Flussbiegung davon. Aber am Steg liegt eine Schokolade mit einem Buchstaben.",
+    game: { type: "golfworld", world: "ki1", title: "Minigolf in Kinshasa", worldTitle: "Kinshasa", maxOver: 0, theme: { flagFn: "drcongo" } },
+    oldGame: { type: "cross", intro: "Hüpfe Reihe für Reihe ans andere Ufer: Tippe aufs Bild, um nach vorn zu springen, wische zur Seite, um auszuweichen, oder nimm die Pfeile. Im Sumpf darfst du keinem Krokodil zu nahe kommen. Im Fluss kannst du nur auf Baumstämmen, Nilpferden und Seerosen stehen, und die Nilpferde und Seerosen tauchen ab und zu unter. Treibst du aus dem Bild, fällst du ins Wasser." } },
   { day: 18, secret: true, h: 19, place: "Ilulissat", country: "Grönland", lat: 69.22, lon: -51.10,
     x: "Wieder neue Fotos von einem Ort voller Eis. Wo hat sich der Weihnachtsmann diesmal versteckt? Und an einer Hauswand hat er ein halb zugeschneites Wort hinterlassen.",
     fact: "Der Name Ilulissat bedeutet auf Grönländisch genau das, was hier überall im Wasser treibt.",
@@ -4167,6 +4168,16 @@ function gwStart(area, g, done) {
     const t = Math.min(w, h) * 0.2; x.strokeStyle = "#ffffff"; x.lineWidth = t; x.lineCap = "butt";
     x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(w, 0); x.lineTo(0, h); x.stroke(); };
   // ED-END
+  // KI-BEGIN Flagge der DR Kongo (theme.flagFn = "drcongo"): himmelblau (#007FFF), rote Diagonale von unten links nach oben rechts
+  // mit schmalen gelben Rändern, gelber fünfzackiger Stern oben links.
+  if (typeof FLAG !== "undefined" && !FLAG.drcongo) FLAG.drcongo = (x, w, h) => {
+    x.fillStyle = "#007fff"; x.fillRect(0, 0, w, h);
+    const band = (t, c) => { x.strokeStyle = c; x.lineWidth = t; x.lineCap = "butt"; x.beginPath(); x.moveTo(-w * 0.1, h * 1.08); x.lineTo(w * 1.1, -h * 0.08); x.stroke(); };
+    band(h * 0.36, "#f7d618"); band(h * 0.25, "#ce1021");
+    const cx = w * 0.17, cy = h * 0.25, R = h * 0.17, r = R * 0.382; x.fillStyle = "#f7d618"; x.beginPath();
+    for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r : R; x.lineTo(cx + q * Math.cos(a), cy + q * Math.sin(a)); }
+    x.closePath(); x.fill(); };
+  // KI-END
   // AA-BEGIN Flagge von Äthiopien (theme.flagFn = "ethiopia"): drei waagerechte Streifen Grün, Gelb, Rot, in der Mitte eine blaue
   // Scheibe mit gelbem Pentagramm (Linienstern) und fünf gelben Strahlen zwischen den Zacken (Seitenverhältnis 2:1).
   if (typeof FLAG !== "undefined" && !FLAG.ethiopia) FLAG.ethiopia = (x, w, h) => { const s = h / 3;
