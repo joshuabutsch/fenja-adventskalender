@@ -1229,10 +1229,11 @@ const DOORS = [
         jokers: [["Gehört zu", "Dänemark"], ["Besonderheit", "Größte Insel der Welt"], ["Flagge", "flag_gl"]], options: ["Island", "Kanada", "Grönland", "Spitzbergen"], answer: 2 },
       { type: "hangman", word: "EISBERG", clue: "Das halb zugeschneite Wort an der Hauswand. Du hast nur fünf Fehlversuche pro Runde.", hint: "Es ist das, was Ilulissat auf Grönländisch bedeutet." } ] } },
   { day: 19, h: 6, place: "Taschkent", country: "Usbekistan", lat: 41.30, lon: 69.24,
-    x: "Auf dem Basar von Taschkent ist der Weihnachtsmann auf einem fliegenden Teppich davongesaust. Der alte Teppichknüpfer Rustam hat noch einen zweiten auf dem Webstuhl, aber das Muster ist nirgends aufgezeichnet. Rustam hat nur Zahlen an den Rand geschrieben.",
+    x: "Der Weihnachtsmann ist in Taschkent an der alten Seidenstraße. Durch den Chorsu-Basar unter der großen Kuppel, vorbei an Medrese und Moschee und hinunter in die prächtige Metro führt eine Minigolfbahn bis zum Neujahrsplatz, wo sein Schlitten steht. Er wartet schon dort: Auf der Tafel steht sein Spielstand, daneben liegt eine Schokolade für den Sieger. Brauchst du höchstens so viele Schläge wie er, gehört sie dir.",
     fact: "Taschkent liegt an der alten Seidenstraße. Der Granatapfel gilt in Usbekistan als Glückssymbol und ist auf vielen Teppichen und Keramiken zu sehen.",
-    escape: "Kaum sitzt der letzte Knoten, hebt dein Teppich ab. Über den blauen Kuppeln siehst du ihn noch kurz, dann ist er im Abendrot verschwunden. Auf deinem Teppich liegt eine Schokolade mit einem Buchstaben.",
-    game: { type: "carpet", intro: "Knüpfe den Teppich nach Rustams Zahlen. Jede Zahl am Rand steht für einen Block aus Knoten in dieser Reihe oder Spalte, in genau dieser Reihenfolge und mit mindestens einem freien Feld dazwischen. Tippe oder wische über die Felder, um zu knüpfen. Mit „Leer markieren“ setzt du dir Merkkreuze. Raten bringt nichts, alles lässt sich herleiten." } },
+    escape: "Dein letzter Ball rollt am Neujahrsplatz ins Loch. Als du aufschaust, hebt sein Schlitten schon über den blauen Kuppeln ab. Aber auf der Tafel liegt eine Schokolade mit einem Buchstaben.",
+    game: { type: "golfworld", world: "ts1", title: "Minigolf in Taschkent", worldTitle: "Taschkent", maxOver: 0, theme: { flagFn: "uzbekistan" } },
+    oldGame: { type: "carpet", intro: "Knüpfe den Teppich nach Rustams Zahlen. Jede Zahl am Rand steht für einen Block aus Knoten in dieser Reihe oder Spalte, in genau dieser Reihenfolge und mit mindestens einem freien Feld dazwischen. Tippe oder wische über die Felder, um zu knüpfen. Mit „Leer markieren“ setzt du dir Merkkreuze. Raten bringt nichts, alles lässt sich herleiten." } },
   { day: 20, h: 16, place: "Boston", country: "USA", lat: 42.36, lon: -71.06,
     x: "Der Riesenbaum aus Halifax steht jetzt in Boston. Und plötzlich springt der Weihnachtsmann heraus! Er war die ganze Zeit darin. Hinterher, quer durch den Hafen!",
     fact: "1773 kippten Bostoner 342 Kisten britischen Tee ins Hafenbecken: die Boston Tea Party.",
@@ -3916,6 +3917,27 @@ function gwStart(area, g, done) {
       const st = new T3.Points(sg, new T3.PointsMaterial({ size: 1.8, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false, transparent: true })); st.renderOrder = -4; g.add(st);
       const add0 = g.add.bind(g); let na = 0; g.add = o => { na++; if (na > 1 && o.material && o.material.color) { o.material.color.set(TH.veil || 0x3a4678); o.material.opacity = (o.material.opacity != null ? o.material.opacity : 1) * 0.16; } return add0(o); }; }
     // IL-END
+    // TS-BEGIN Abendhorizont Taschkent (theme.horizon = "tashkent", Tür 19): Abendrot im Westen (u = 0,75 des Bands, u = 0 zeigt nach +z,
+    // 0,25 nach Osten), hohe Schneegipfel des Tschimgan im Nordosten (u 0,30..0,47) mit rosa Alpenglühen, niedrige dunkle Vorberge rundum,
+    // wenige Sterne oben; die Haufenwolken (die nächsten Objekte in g nach dem Band) werden zu zarten, warm angestrahlten Abendwolken.
+    if (TH.horizon === "tashkent") { x.clearRect(0, 0, W2, H2); const HY = 352;
+      for (const ox of [0, W2, -W2]) { x.save(); x.translate(3072 + ox, HY); x.scale(1, 0.22); const gl = x.createRadialGradient(0, 0, 0, 0, 0, 1300);
+        gl.addColorStop(0, "rgba(255,190,120,0.9)"); gl.addColorStop(0.35, "rgba(246,150,130,0.55)"); gl.addColorStop(1, "rgba(160,110,170,0)"); x.fillStyle = gl; x.fillRect(-1300, -1300, 2600, 2600); x.restore(); }
+      for (let i = 0; i < 260; i++) { const sx = rnd() * W2, sy = rnd() * 150, a = 0.2 + 0.6 * rnd() * rnd(); x.fillStyle = "rgba(240,244,255," + a.toFixed(2) + ")"; x.fillRect(sx, sy, 1, 1); }
+      const N = 1024, rg = prof(N, 0.55, 1, 32), pk = [[1180, 90, 70], [1300, 170, 55], [1420, 235, 48], [1530, 200, 40], [1610, 250, 45], [1720, 175, 50], [1840, 140, 60], [1960, 95, 70], [700, 50, 120], [2500, 60, 150], [3500, 45, 140]];
+      const hgt = i => { const px = i / N * W2; let v = 22 + 14 * rg[i]; for (const [c, a, s] of pk) for (const o of [0, W2, -W2]) v += a * Math.exp(-Math.pow((px - c - o) / s, 2)); return v * (0.9 + 0.2 * rg[i]); };
+      const ys = Array.from({ length: N + 1 }, (_, i) => HY - hgt(i));
+      const path = () => { x.beginPath(); x.moveTo(0, H2); for (let i = 0; i <= N; i++) x.lineTo(i / N * W2, ys[i]); x.lineTo(W2, H2); x.closePath(); };
+      path(); const mg = x.createLinearGradient(0, HY - 280, 0, HY + 20); mg.addColorStop(0, "#5c6c9c"); mg.addColorStop(1, "#363f68"); x.fillStyle = mg; x.fill();
+      x.save(); path(); x.clip(); const sl = HY - 105; x.beginPath(); x.moveTo(0, -10);
+      for (let i = 0; i <= N; i++) { const above = Math.max(0, sl - ys[i]); const jag = (Math.sin(i * 0.61) * 0.5 + Math.sin(i * 0.27 + 1) * 0.5) * Math.min(7, above * 0.25); x.lineTo(i / N * W2, ys[i] + above * 0.6 + jag); }
+      x.lineTo(W2, -10); x.closePath(); const sg = x.createLinearGradient(0, HY - 290, 0, HY - 100); sg.addColorStop(0, "#fff4ee"); sg.addColorStop(1, "#f0b0b0"); x.fillStyle = sg; x.fill();
+      for (let i = 0; i < N; i += 3) { if (sl - ys[i] < 8) continue; x.fillStyle = "rgba(120,110,170,0.28)"; x.fillRect(i / N * W2, ys[i] + 4, 3, (sl - ys[i]) * 0.5); }
+      const hz = x.createLinearGradient(0, HY - 90, 0, HY + 10); hz.addColorStop(0, "rgba(200,170,190,0)"); hz.addColorStop(1, "rgba(200,170,190,0.55)"); x.fillStyle = hz; x.fillRect(0, 0, W2, H2); x.restore();
+      ridge(HY + 8, 36, 0.52, 64, ["#4a4870", "#34345a", "#3a3a60"], null, 0, 0.35);
+      ridge(HY + 12, 18, 0.5, 128, ["#3a3858", "#2c2c48", "#30304e"], null, 0, 0.3);
+      const add0 = g.add.bind(g); let na = 0; g.add = o => { na++; if (na > 1 && o.material && o.material.color) { o.material.color.set(0xf0c0b4); o.material.opacity = (o.material.opacity != null ? o.material.opacity : 1) * 0.45; } return add0(o); }; }
+    // TS-END
     const t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; t.wrapS = T3.RepeatWrapping; t.anisotropy = 4;
     const m = new T3.Mesh(new T3.CylinderGeometry(560, 560, 300, 96, 1, true), new T3.MeshBasicMaterial({ map: t, side: T3.BackSide, fog: false, transparent: true, depthWrite: false }));
     m.position.y = 55; g.add(m);
@@ -4208,6 +4230,19 @@ function gwStart(area, g, done) {
     x.fillStyle = "#c8102e"; x.beginPath(); x.arc(cx, cy, R, Math.PI, 2 * Math.PI); x.closePath(); x.fill();
     x.fillStyle = "#ffffff"; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI); x.closePath(); x.fill(); };
   // IL-END
+  // TS-BEGIN Flagge Usbekistans (theme.flagFn = "uzbekistan"), 1:2: drei gleich hohe Streifen Blau (#0099B5), Weiß, Grün (#1EB53A),
+  // dazwischen je ein schmaler roter Streifen (#CE1126, 1/40 der Höhe); im Blau am Mast ein weißer Halbmond (Öffnung nach rechts) und
+  // rechts daneben 12 weiße fünfzackige Sterne in drei Reihen (oben 3, Mitte 4, unten 5, rechtsbündig).
+  if (typeof FLAG !== "undefined" && !FLAG.uzbekistan) FLAG.uzbekistan = (x, w, h) => {
+    x.fillStyle = "#0099b5"; x.fillRect(0, 0, w, h / 3); x.fillStyle = "#ffffff"; x.fillRect(0, h / 3, w, h / 3); x.fillStyle = "#1eb53a"; x.fillRect(0, 2 * h / 3, w, h - 2 * h / 3);
+    x.fillStyle = "#ce1126"; for (const yy of [h / 3, 2 * h / 3]) x.fillRect(0, yy - h / 80, w, h / 40);
+    const u = Math.min(h, w / 2), cx = 0.27 * u, cy = 0.165 * h, R = 0.125 * u;
+    x.fillStyle = "#ffffff"; x.beginPath(); x.arc(cx, cy, R, 0, 2 * Math.PI); x.fill();
+    x.fillStyle = "#0099b5"; x.beginPath(); x.arc(cx + 0.32 * R, cy, R * 0.86, 0, 2 * Math.PI); x.fill();
+    const star = (sx, sy, r) => { x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * 0.4 : r; x.lineTo(sx + q * Math.cos(a), sy + q * Math.sin(a)); } x.closePath(); x.fill(); };
+    x.fillStyle = "#ffffff"; const dx = 0.1 * u, xr = 0.86 * u, rs = 0.034 * u;
+    [[3, 0.07], [4, 0.165], [5, 0.26]].forEach(([n, yf]) => { for (let k = 0; k < n; k++) star(xr - k * dx, yf * h, rs); }); };
+  // TS-END
   // AA-BEGIN Flagge von Äthiopien (theme.flagFn = "ethiopia"): drei waagerechte Streifen Grün, Gelb, Rot, in der Mitte eine blaue
   // Scheibe mit gelbem Pentagramm (Linienstern) und fünf gelben Strahlen zwischen den Zacken (Seitenverhältnis 2:1).
   if (typeof FLAG !== "undefined" && !FLAG.ethiopia) FLAG.ethiopia = (x, w, h) => { const s = h / 3;
