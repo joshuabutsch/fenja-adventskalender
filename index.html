@@ -1219,11 +1219,12 @@ const DOORS = [
     escape: "Dein letzter Ball rollt von der Tour de l'Échangeur hinab ins Loch. Als du dich umdrehst, paddelt er schon um die Flussbiegung davon. Aber am Steg liegt eine Schokolade mit einem Buchstaben.",
     game: { type: "golfworld", world: "ki1", title: "Minigolf in Kinshasa", worldTitle: "Kinshasa", maxOver: 0, theme: { flagFn: "drcongo" } },
     oldGame: { type: "cross", intro: "Hüpfe Reihe für Reihe ans andere Ufer: Tippe aufs Bild, um nach vorn zu springen, wische zur Seite, um auszuweichen, oder nimm die Pfeile. Im Sumpf darfst du keinem Krokodil zu nahe kommen. Im Fluss kannst du nur auf Baumstämmen, Nilpferden und Seerosen stehen, und die Nilpferde und Seerosen tauchen ab und zu unter. Treibst du aus dem Bild, fällst du ins Wasser." } },
-  { day: 18, secret: true, h: 19, place: "Ilulissat", country: "Grönland", lat: 69.22, lon: -51.10,
-    x: "Wieder neue Fotos von einem Ort voller Eis. Wo hat sich der Weihnachtsmann diesmal versteckt? Und an einer Hauswand hat er ein halb zugeschneites Wort hinterlassen.",
+  { day: 18, h: 19, place: "Ilulissat", country: "Grönland", lat: 69.22, lon: -51.10,
+    x: "Der Weihnachtsmann ist in Ilulissat am Eisfjord, mitten in der Polarnacht. Vom Hundeplatz an der Zionskirche vorbei und über den Kutterhafen führt eine Minigolfbahn hinaus zu einem riesigen Eisberg, durch blaue Eishöhlen und eine Gletscherspalte bis unter das Nordlicht. Er wartet schon am Eisfjord-Zentrum: Auf der Tafel steht sein Spielstand, daneben liegt eine Schokolade für den Sieger. Brauchst du höchstens so viele Schläge wie er, gehört sie dir.",
     fact: "Der Name Ilulissat bedeutet auf Grönländisch genau das, was hier überall im Wasser treibt.",
-    escape: "Du entdeckst ihn auf einem treibenden Eisberg, wie er dir zuwinkt. Leider hast du kein Boot. Er wirft dir eine Schokolade herüber, und auf dem Papier steht ein Buchstabe.",
-    game: { type: "steps", steps: [
+    escape: "Dein letzter Ball rollt am Eisfjord-Zentrum ins Loch. Als du aufschaust, gleitet er schon mit dem Hundeschlitten über das Eis davon. Aber auf der Tafel liegt eine Schokolade mit einem Buchstaben.",
+    game: { type: "golfworld", world: "il1", title: "Minigolf in Ilulissat", worldTitle: "Ilulissat", maxOver: 0, theme: { flagFn: "greenland" } },
+    oldGame: { type: "steps", steps: [
       { type: "photo", images: ["il1", "il2", "il3"], q: "Wo wurden diese Fotos gemacht?", answers: ["groenland", "gronland", "greenland", "kalaallit nunaat"],
         jokers: [["Gehört zu", "Dänemark"], ["Besonderheit", "Größte Insel der Welt"], ["Flagge", "flag_gl"]], options: ["Island", "Kanada", "Grönland", "Spitzbergen"], answer: 2 },
       { type: "hangman", word: "EISBERG", clue: "Das halb zugeschneite Wort an der Hauswand. Du hast nur fünf Fehlversuche pro Runde.", hint: "Es ist das, was Ilulissat auf Grönländisch bedeutet." } ] } },
@@ -3894,6 +3895,27 @@ function gwStart(area, g, done) {
       x.fillStyle = "#ffffff"; x.beginPath(); x.moveTo(1880, HY - 2); x.lineTo(1880, HY - 26); x.lineTo(1896, HY - 4); x.closePath(); x.fill(); x.fillStyle = "#5a6f86"; x.fillRect(1872, HY - 3, 30, 3);
       const hz = x.createLinearGradient(0, HY - 60, 0, HY + 6); hz.addColorStop(0, "rgba(226,244,252,0)"); hz.addColorStop(1, "rgba(226,244,252,0.75)"); x.fillStyle = hz; x.fillRect(0, HY - 60, W2, 66); }
     // BB-END
+    // IL-BEGIN Polarnacht-Horizont (theme.horizon = "polar", Tür 18 Ilulissat): niedrige dunkle Fels- und Eiskappen-Ketten (blaugrau, Schnee
+    // nur matt), rosa-violetter Dämmerstreifen im Süden (u = 0 des Bands zeigt nach +z), Sterne auf dem Band und als Punkte am ganzen Himmel,
+    // zarte Nordlicht-Vorhänge im Norden; die Haufenwolken (die nächsten Objekte in g nach dem Band) werden zu dunklen, zarten Nachtschleiern.
+    if (TH.horizon === "polar") { x.clearRect(0, 0, W2, H2); const HY = 350;
+      for (const ox of [0, W2]) { x.save(); x.translate(ox, HY + 10); x.scale(1, 0.16); const gl = x.createRadialGradient(0, 0, 0, 0, 0, 1100);
+        gl.addColorStop(0, "rgba(236,150,186,0.85)"); gl.addColorStop(0.45, "rgba(176,118,196,0.5)"); gl.addColorStop(1, "rgba(90,80,170,0)"); x.fillStyle = gl; x.fillRect(-1100, -1100, 2200, 2200); x.restore(); }
+      for (let k = 0; k < 7; k++) { const cx = W2 * (0.32 + 0.36 * rnd()), w = 120 + 220 * rnd(), top = 40 + 120 * rnd(), bot = HY - 40 - 60 * rnd();
+        const ag = x.createLinearGradient(0, top, 0, bot); ag.addColorStop(0, "rgba(150,90,210,0)"); ag.addColorStop(0.25, "rgba(150,90,210,0.18)"); ag.addColorStop(0.6, "rgba(80,240,160,0.22)"); ag.addColorStop(1, "rgba(80,240,160,0)");
+        x.fillStyle = ag; x.beginPath(); x.moveTo(cx - w, bot); for (let i = 0; i <= 16; i++) { const u = i / 16; x.lineTo(cx - w + 2 * w * u + 30 * Math.sin(u * 7 + k), top + 25 * Math.sin(u * 5 + k * 2)); } x.lineTo(cx + w, bot); x.closePath(); x.fill(); }
+      for (let i = 0; i < 900; i++) { const sx = rnd() * W2, sy = rnd() * (HY - 70), a = 0.25 + 0.75 * rnd() * rnd(); x.fillStyle = "rgba(235,240,255," + a.toFixed(2) + ")"; x.fillRect(sx, sy, rnd() < 0.1 ? 2 : 1, rnd() < 0.1 ? 2 : 1); }
+      ridge(HY + 2, 70, 0.56, 64, ["#33405e", "#232c44", "#3a4766"], "rgba(150,166,198,0.55)", 0.45, 0);
+      ridge(HY + 6, 44, 0.55, 64, ["#26304a", "#1a2236", "#2c3754"], "rgba(128,144,178,0.45)", 0.4, 0);
+      ridge(HY + 10, 24, 0.5, 128, ["#1b2234", "#121826", "#1f2738"], "rgba(110,124,156,0.35)", 0.3, 0);
+      const hz = x.createLinearGradient(0, HY - 40, 0, HY + 12); hz.addColorStop(0, "rgba(40,50,96,0)"); hz.addColorStop(1, "rgba(40,50,96,0.6)"); x.fillStyle = hz; x.fillRect(0, HY - 40, W2, 52);
+      const N = 1400, sp = new Float32Array(N * 3), sc = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) { const az = rnd() * 6.2832, el = Math.asin(0.12 + 0.88 * rnd()), b = 0.35 + 0.65 * Math.pow(rnd(), 2);
+        sp[i * 3] = 500 * Math.cos(el) * Math.sin(az); sp[i * 3 + 1] = 500 * Math.sin(el); sp[i * 3 + 2] = 500 * Math.cos(el) * Math.cos(az); sc[i * 3] = b * 0.92; sc[i * 3 + 1] = b * 0.95; sc[i * 3 + 2] = b; }
+      const sg = new T3.BufferGeometry(); sg.setAttribute("position", new T3.BufferAttribute(sp, 3)); sg.setAttribute("color", new T3.BufferAttribute(sc, 3));
+      const st = new T3.Points(sg, new T3.PointsMaterial({ size: 1.8, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false, transparent: true })); st.renderOrder = -4; g.add(st);
+      const add0 = g.add.bind(g); let na = 0; g.add = o => { na++; if (na > 1 && o.material && o.material.color) { o.material.color.set(TH.veil || 0x3a4678); o.material.opacity = (o.material.opacity != null ? o.material.opacity : 1) * 0.16; } return add0(o); }; }
+    // IL-END
     const t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; t.wrapS = T3.RepeatWrapping; t.anisotropy = 4;
     const m = new T3.Mesh(new T3.CylinderGeometry(560, 560, 300, 96, 1, true), new T3.MeshBasicMaterial({ map: t, side: T3.BackSide, fog: false, transparent: true, depthWrite: false }));
     m.position.y = 55; g.add(m);
@@ -4178,6 +4200,14 @@ function gwStart(area, g, done) {
     for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r : R; x.lineTo(cx + q * Math.cos(a), cy + q * Math.sin(a)); }
     x.closePath(); x.fill(); };
   // KI-END
+  // IL-BEGIN Flagge von Grönland (theme.flagFn = "greenland"), Erfalasorput 18:12: obere Hälfte weiß, untere rot (#C8102E); Scheibe
+  // Durchmesser 8 Einheiten, Mittelpunkt 7 Einheiten vom Mast auf der Mittellinie, obere Scheibenhälfte rot, untere weiß.
+  if (typeof FLAG !== "undefined" && !FLAG.greenland) FLAG.greenland = (x, w, h) => {
+    const u = Math.min(w / 18, h / 12), cx = 7 * u, cy = h / 2, R = 4 * u;
+    x.fillStyle = "#ffffff"; x.fillRect(0, 0, w, h / 2); x.fillStyle = "#c8102e"; x.fillRect(0, h / 2, w, h - h / 2);
+    x.fillStyle = "#c8102e"; x.beginPath(); x.arc(cx, cy, R, Math.PI, 2 * Math.PI); x.closePath(); x.fill();
+    x.fillStyle = "#ffffff"; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI); x.closePath(); x.fill(); };
+  // IL-END
   // AA-BEGIN Flagge von Äthiopien (theme.flagFn = "ethiopia"): drei waagerechte Streifen Grün, Gelb, Rot, in der Mitte eine blaue
   // Scheibe mit gelbem Pentagramm (Linienstern) und fünf gelben Strahlen zwischen den Zacken (Seitenverhältnis 2:1).
   if (typeof FLAG !== "undefined" && !FLAG.ethiopia) FLAG.ethiopia = (x, w, h) => { const s = h / 3;
