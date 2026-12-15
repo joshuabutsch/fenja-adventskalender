@@ -1235,10 +1235,11 @@ const DOORS = [
     game: { type: "golfworld", world: "ts1", title: "Minigolf in Taschkent", worldTitle: "Taschkent", maxOver: 0, theme: { flagFn: "uzbekistan" } },
     oldGame: { type: "carpet", intro: "Knüpfe den Teppich nach Rustams Zahlen. Jede Zahl am Rand steht für einen Block aus Knoten in dieser Reihe oder Spalte, in genau dieser Reihenfolge und mit mindestens einem freien Feld dazwischen. Tippe oder wische über die Felder, um zu knüpfen. Mit „Leer markieren“ setzt du dir Merkkreuze. Raten bringt nichts, alles lässt sich herleiten." } },
   { day: 20, h: 16, place: "Boston", country: "USA", lat: 42.36, lon: -71.06,
-    x: "Der Riesenbaum aus Halifax steht jetzt in Boston. Und plötzlich springt der Weihnachtsmann heraus! Er war die ganze Zeit darin. Hinterher, quer durch den Hafen!",
+    x: "Der Weihnachtsmann ist in Boston. Von den Teekisten am Hafen über den Freedom Trail und Beacon Hill bis ins alte Baseballstadion mit der grünen Wand führt eine Minigolfbahn, und das letzte Loch liegt unter der goldenen Kuppel. Er wartet schon dort: Auf der Tafel steht sein Spielstand, daneben liegt eine Schokolade für den Sieger. Brauchst du höchstens so viele Schläge wie er, gehört sie dir.",
     fact: "1773 kippten Bostoner 342 Kisten britischen Tee ins Hafenbecken: die Boston Tea Party.",
-    escape: "Du bist ihm dicht auf den Fersen, da springt er auf ein ablegendes Schiff. Er lässt eine Schokolade fallen, mit einem Buchstaben darauf.",
-    game: { type: "runner", theme: "harbor", seconds: 45, intro: "Quer über die Hafenkais von Boston: Wische links und rechts, um die Spur zu wechseln, nach oben, um über Zuckerstangen-Sperren zu springen, und nach unten, um unter Bannern durchzurutschen. Weiche Straßenbahnen aus oder lauf über eine Rampe aufs Dach. Sammle Schokotaler!" } },
+    escape: "Dein letzter Ball rollt unter der goldenen Kuppel ins Loch. Als du aufschaust, springt er schon auf ein ablegendes Schiff im Hafen. Aber auf der Tafel liegt eine Schokolade mit einem Buchstaben.",
+    game: { type: "golfworld", world: "bo1", title: "Minigolf in Boston", worldTitle: "Boston", maxOver: 0, theme: { flagFn: "usa" } },
+    oldGame: { type: "runner", theme: "harbor", seconds: 45, intro: "Quer über die Hafenkais von Boston: Wische links und rechts, um die Spur zu wechseln, nach oben, um über Zuckerstangen-Sperren zu springen, und nach unten, um unter Bannern durchzurutschen. Weiche Straßenbahnen aus oder lauf über eine Rampe aufs Dach. Sammle Schokotaler!" } },
   { day: 21, h: 3, place: "Longyearbyen", country: "Spitzbergen", lat: 78.22, lon: 15.63,
     x: "Longyearbyen, ganz nah am Nordpol. Der Weihnachtsmann sitzt im einzigen Café der Stadt, aber zwischen dir und dem Ort streifen Eisbären herum. Schleich dich vorbei!",
     fact: "In Longyearbyen leben mehr Eisbären als Menschen. Wer den Ort verlässt, muss geschützt sein.",
@@ -3938,6 +3939,26 @@ function gwStart(area, g, done) {
       ridge(HY + 12, 18, 0.5, 128, ["#3a3858", "#2c2c48", "#30304e"], null, 0, 0.3);
       const add0 = g.add.bind(g); let na = 0; g.add = o => { na++; if (na > 1 && o.material && o.material.color) { o.material.color.set(0xf0c0b4); o.material.opacity = (o.material.opacity != null ? o.material.opacity : 1) * 0.45; } return add0(o); }; }
     // TS-END
+    // BO-BEGIN Horizont Boston (theme.horizon = "boston", Tür 20): Winternachmittag kurz vor Sonnenuntergang. Goldene Sonnenglut tief im
+    // Westen (u = 0,75 des Bands, u = 0 zeigt nach +z), der Charles River als heller Wasserstreifen am Fuß, darüber eine Stadtsilhouette mit
+    // Hochhäusern (Nordosten/Osten, warme Fensterlichter) und flachen Hügelketten im Dunst; die Haufenwolken (die nächsten Objekte in g nach
+    // dem Band) werden zu warm angestrahlten, rosa Abendwolken.
+    if (TH.horizon === "boston") { x.clearRect(0, 0, W2, H2); const HY = 352;
+      for (const ox of [0, W2, -W2]) { x.save(); x.translate(3072 + ox, HY - 6); x.scale(1, 0.24); const gl = x.createRadialGradient(0, 0, 0, 0, 0, 1500);
+        gl.addColorStop(0, "rgba(255,226,150,0.95)"); gl.addColorStop(0.3, "rgba(255,170,120,0.6)"); gl.addColorStop(1, "rgba(240,140,160,0)"); x.fillStyle = gl; x.fillRect(-1500, -1500, 3000, 3000); x.restore();
+        x.fillStyle = "rgba(255,240,200,0.95)"; x.beginPath(); x.arc(3072 + ox, HY - 34, 20, 0, 2 * Math.PI); x.fill(); }
+      ridge(HY + 2, 30, 0.5, 64, ["#9a8aa8", "#857796", "#8a7c9a"], null, 0, 0.5);
+      const bld = (cx, wd, ht, col, lit) => { for (const ox of [0, -W2, W2]) { const c0 = cx + ox; if (c0 + wd < 0 || c0 - wd > W2) continue; x.fillStyle = col; x.fillRect(c0 - wd / 2, HY - ht, wd, ht + 4);
+          if (lit) for (let yy = HY - ht + 5; yy < HY - 4; yy += 6) for (let xx = c0 - wd / 2 + 3; xx < c0 + wd / 2 - 3; xx += 5) if (rnd() < 0.45) { x.fillStyle = rnd() < 0.7 ? "rgba(255,214,140,0.9)" : "rgba(255,246,220,0.8)"; x.fillRect(xx, yy, 2, 3); }
+          x.fillStyle = col; } };
+      let cx = 600; while (cx < 2300) { const big = rnd() < 0.3, wd = 14 + rnd() * (big ? 26 : 18), ht = big ? 60 + rnd() * 95 : 16 + rnd() * 40; bld(cx, wd, ht, rnd() < 0.5 ? "#6a5f7e" : "#75688a", true); cx += wd * (0.7 + rnd() * 0.6); }
+      bld(1500, 34, 190, "#5e5676", true); bld(1580, 26, 150, "#6c6286", true); x.fillStyle = "#5e5676"; x.fillRect(1499, HY - 214, 2, 26);
+      for (let i = 0; i < 300; i++) { const sx = 2400 + rnd() * 1500; x.fillStyle = "rgba(120,100,130,0.5)"; x.fillRect(sx, HY - 6 - rnd() * 10, 3 + rnd() * 6, 16); }
+      const rv = x.createLinearGradient(0, HY, 0, HY + 26); rv.addColorStop(0, "#f4c8a8"); rv.addColorStop(1, "#b8a8c8"); x.fillStyle = rv; x.fillRect(0, HY, W2, 26);
+      for (let i = 0; i < 160; i++) { const sx = rnd() * W2, sy = HY + 3 + rnd() * 20; x.fillStyle = "rgba(255,240,220," + (0.3 + 0.4 * rnd()).toFixed(2) + ")"; x.fillRect(sx, sy, 8 + rnd() * 30, 1); }
+      const hz = x.createLinearGradient(0, HY - 120, 0, HY + 4); hz.addColorStop(0, "rgba(250,200,190,0)"); hz.addColorStop(1, "rgba(250,200,190,0.35)"); x.fillStyle = hz; x.fillRect(0, 0, W2, HY + 4);
+      const add0 = g.add.bind(g); let na = 0; g.add = o => { na++; if (na > 1 && o.material && o.material.color) { o.material.color.set(0xffd2c4); o.material.opacity = (o.material.opacity != null ? o.material.opacity : 1) * 0.7; } return add0(o); }; }
+    // BO-END
     const t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; t.wrapS = T3.RepeatWrapping; t.anisotropy = 4;
     const m = new T3.Mesh(new T3.CylinderGeometry(560, 560, 300, 96, 1, true), new T3.MeshBasicMaterial({ map: t, side: T3.BackSide, fog: false, transparent: true, depthWrite: false }));
     m.position.y = 55; g.add(m);
@@ -4243,6 +4264,16 @@ function gwStart(area, g, done) {
     x.fillStyle = "#ffffff"; const dx = 0.1 * u, xr = 0.86 * u, rs = 0.034 * u;
     [[3, 0.07], [4, 0.165], [5, 0.26]].forEach(([n, yf]) => { for (let k = 0; k < n; k++) star(xr - k * dx, yf * h, rs); }); };
   // TS-END
+  // BO-BEGIN Flagge der USA (theme.flagFn = "usa", Tür 20), 19:10: 13 waagerechte Streifen Rot (#B22234) und Weiß, oben und unten Rot;
+  // blaues Feld (#3C3B6E) oben am Mast über die oberen 7 Streifen und 0,4 der Breite; darin 50 weiße fünfzackige Sterne in 9 Reihen
+  // (abwechselnd 6 und 5, die Fünferreihen versetzt). Das Tuch füllt die Fläche des Fahnentuchs (Seitenverhältnis gibt das Tuch vor).
+  if (typeof FLAG !== "undefined" && !FLAG.usa) FLAG.usa = (x, w, h) => {
+    const sh = h / 13; for (let i = 0; i < 13; i++) { x.fillStyle = i % 2 ? "#ffffff" : "#b22234"; x.fillRect(0, i * sh, w, sh + 0.5); }
+    const cw = 0.4 * w, ch = 7 * sh; x.fillStyle = "#3c3b6e"; x.fillRect(0, 0, cw, ch);
+    const star = (sx, sy, r) => { x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * 0.38 : r; x.lineTo(sx + q * Math.cos(a), sy + q * Math.sin(a)); } x.closePath(); x.fill(); };
+    x.fillStyle = "#ffffff"; const gx = cw / 12, gy = ch / 10, rs = Math.min(gx, gy) * 0.62;
+    for (let r = 0; r < 9; r++) { const n = r % 2 ? 5 : 6; for (let k = 0; k < n; k++) star(gx * (1 + 2 * k + (r % 2)), gy * (1 + r), rs); } };
+  // BO-END
   // AA-BEGIN Flagge von Äthiopien (theme.flagFn = "ethiopia"): drei waagerechte Streifen Grün, Gelb, Rot, in der Mitte eine blaue
   // Scheibe mit gelbem Pentagramm (Linienstern) und fünf gelben Strahlen zwischen den Zacken (Seitenverhältnis 2:1).
   if (typeof FLAG !== "undefined" && !FLAG.ethiopia) FLAG.ethiopia = (x, w, h) => { const s = h / 3;
