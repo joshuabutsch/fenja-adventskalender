@@ -1241,10 +1241,11 @@ const DOORS = [
     game: { type: "golfworld", world: "bo1", title: "Minigolf in Boston", worldTitle: "Boston", maxOver: 0, theme: { flagFn: "usa" } },
     oldGame: { type: "runner", theme: "harbor", seconds: 45, intro: "Quer über die Hafenkais von Boston: Wische links und rechts, um die Spur zu wechseln, nach oben, um über Zuckerstangen-Sperren zu springen, und nach unten, um unter Bannern durchzurutschen. Weiche Straßenbahnen aus oder lauf über eine Rampe aufs Dach. Sammle Schokotaler!" } },
   { day: 21, h: 3, place: "Longyearbyen", country: "Spitzbergen", lat: 78.22, lon: 15.63,
-    x: "Longyearbyen, ganz nah am Nordpol. Der Weihnachtsmann sitzt im einzigen Café der Stadt, aber zwischen dir und dem Ort streifen Eisbären herum. Schleich dich vorbei!",
+    x: "Longyearbyen, ganz nah am Nordpol, in der Vollmondnacht. Vom Hundehof über die Fernwärmerohre, an den bunten Holzhäusern und der Svalbard-Kirche vorbei, durch einen Permafrosttunnel und hinauf in die alte Kohlegrube führt eine Minigolfbahn bis zur Seilbahnzentrale. Der Weihnachtsmann wartet schon dort: Auf der Tafel steht sein Spielstand, daneben liegt eine Schokolade für den Sieger. Brauchst du höchstens so viele Schläge wie er, gehört sie dir.",
     fact: "In Longyearbyen leben mehr Eisbären als Menschen. Wer den Ort verlässt, muss geschützt sein.",
-    escape: "Als du das Café erreichst, ist sein Kakao noch warm, aber der Stuhl ist leer. Auf der Untertasse liegt eine Schokolade mit einem Buchstaben.",
-    game: { type: "sneak", intro: "Schleich dich mit den Pfeilen oder per Wischen ins Café. Bei jedem deiner Schritte, auch beim Warten, läuft jeder Eisbär einen Schritt auf seiner Runde weiter. Die Pfotenabdrücke zeigen, wohin. Eisbären sehen zwei Felder weit in ihre Laufrichtung (rot). Stehst du dort, neben ihnen auf ihrem Feld oder läufst du durch sie hindurch, entdecken sie dich. Hinter Felsen, Hütten und Kohlewagen bist du sicher, durch sie hindurch kommt aber niemand." } },
+    escape: "Dein letzter Ball rollt an der Seilbahnzentrale ins Loch. Als du aufschaust, schwebt er schon in einer Kohlelore über das Tal davon. Aber auf der Tafel liegt eine Schokolade mit einem Buchstaben.",
+    game: { type: "golfworld", world: "ly1", title: "Minigolf in Longyearbyen", worldTitle: "Longyearbyen", maxOver: 0, theme: { flagFn: "norway" } },
+    oldGame: { type: "sneak", intro: "Schleich dich mit den Pfeilen oder per Wischen ins Café. Bei jedem deiner Schritte, auch beim Warten, läuft jeder Eisbär einen Schritt auf seiner Runde weiter. Die Pfotenabdrücke zeigen, wohin. Eisbären sehen zwei Felder weit in ihre Laufrichtung (rot). Stehst du dort, neben ihnen auf ihrem Feld oder läufst du durch sie hindurch, entdecken sie dich. Hinter Felsen, Hütten und Kohlewagen bist du sicher, durch sie hindurch kommt aber niemand." } },
   { day: 22, h: 13, place: "Fernando de Noronha", country: "Brasilien", lat: -3.85, lon: -32.42,
     x: "Er macht Strandurlaub vor Brasilien! Du siehst ihn mit Bart im Schnorchel am Strand entlanglaufen. Los!",
     fact: "Auf die Inseln dürfen nur wenige Hundert Besucher gleichzeitig, damit die Natur geschützt bleibt.",
@@ -3959,6 +3960,37 @@ function gwStart(area, g, done) {
       const hz = x.createLinearGradient(0, HY - 120, 0, HY + 4); hz.addColorStop(0, "rgba(250,200,190,0)"); hz.addColorStop(1, "rgba(250,200,190,0.35)"); x.fillStyle = hz; x.fillRect(0, 0, W2, HY + 4);
       const add0 = g.add.bind(g); let na = 0; g.add = o => { na++; if (na > 1 && o.material && o.material.color) { o.material.color.set(0xffd2c4); o.material.opacity = (o.material.opacity != null ? o.material.opacity : 1) * 0.7; } return add0(o); }; }
     // BO-END
+    // LY-BEGIN Horizont Svalbard (theme.horizon = "svalbard", Tür 21 Longyearbyen): Vollmondnacht. Großer heller Mond tief im Norden über dem
+    // Fjord (u = 0,47 des Bands, u = 0 zeigt nach +z, 0,25 nach Osten) mit Hof und silbrigem Lichtweg auf dem Eis, flache Plateauberge
+    // (Spitzbergen) mit mondbeschienenen Schneebändern und dunklen Felsstufen, Sterne auf dem Band und als Punkte am Himmel, nur ein feiner
+    // grüner Nordlichtschleier im Osten; die Haufenwolken (die nächsten Objekte in g nach dem Band) werden zu zarten, silbrigen Nachtschleiern.
+    if (TH.horizon === "svalbard") { x.clearRect(0, 0, W2, H2); const HY = 352, MX = 0.47 * W2, MY = 168, MR = 40;
+      for (let i = 0; i < 700; i++) { const sx = rnd() * W2, sy = rnd() * (HY - 60), a = 0.2 + 0.7 * rnd() * rnd(); if (Math.abs(sx - MX) < 260 && Math.abs(sy - MY) < 200) continue; x.fillStyle = "rgba(235,242,255," + a.toFixed(2) + ")"; x.fillRect(sx, sy, rnd() < 0.1 ? 2 : 1, rnd() < 0.1 ? 2 : 1); }
+      for (let k = 0; k < 4; k++) { const cx = W2 * (0.16 + 0.12 * rnd()), w = 90 + 140 * rnd(), top = 80 + 70 * rnd(), bot = HY - 50 - 40 * rnd();
+        const ag = x.createLinearGradient(0, top, 0, bot); ag.addColorStop(0, "rgba(80,240,160,0)"); ag.addColorStop(0.5, "rgba(80,240,160,0.13)"); ag.addColorStop(1, "rgba(80,240,160,0)");
+        x.fillStyle = ag; x.beginPath(); x.moveTo(cx - w, bot); for (let i = 0; i <= 16; i++) { const u = i / 16; x.lineTo(cx - w + 2 * w * u + 24 * Math.sin(u * 7 + k), top + 20 * Math.sin(u * 5 + k * 2)); } x.lineTo(cx + w, bot); x.closePath(); x.fill();
+        for (let i = 0; i <= 36; i++) { const u = i / 36, px = cx - w + 2 * w * u + 24 * Math.sin(u * 7 + k), py = top + 20 * Math.sin(u * 5 + k * 2), a = (0.05 + 0.09 * rnd()) * Math.sin(Math.PI * u);   /* Phase 3: feine Strahlen im Schleier */
+          const rg2 = x.createLinearGradient(0, py, 0, bot); rg2.addColorStop(0, "rgba(140,255,200," + a.toFixed(3) + ")"); rg2.addColorStop(0.6, "rgba(90,240,170," + (a * 0.6).toFixed(3) + ")"); rg2.addColorStop(1, "rgba(80,240,160,0)"); x.fillStyle = rg2; x.fillRect(px, py, 1 + (rnd() < 0.3 ? 1 : 0), bot - py); } }
+      for (const ox of [0, W2, -W2]) { const gl = x.createRadialGradient(MX + ox, MY, MR * 0.8, MX + ox, MY, MR * 7); gl.addColorStop(0, "rgba(220,232,255,0.55)"); gl.addColorStop(0.35, "rgba(170,195,240,0.18)"); gl.addColorStop(1, "rgba(120,150,220,0)");
+        x.fillStyle = gl; x.fillRect(MX + ox - MR * 7, MY - MR * 7, MR * 14, MR * 14);
+        x.fillStyle = "#f4f6fb"; x.beginPath(); x.arc(MX + ox, MY, MR, 0, 2 * Math.PI); x.fill();
+        x.fillStyle = "rgba(196,204,222,0.55)"; [[-12, -8, 11], [10, 6, 8], [-4, 16, 7], [16, -14, 5], [-20, 10, 4]].forEach(([dx, dy, r]) => { x.beginPath(); x.arc(MX + ox + dx, MY + dy, r, 0, 2 * Math.PI); x.fill(); }); }
+      const plat = (base, amp, col, snow, seed0) => { const N = 512, ys = new Float32Array(N + 1); let i = 0; while (i < N) { const w = 20 + Math.floor(rnd() * 60), h = amp * (0.45 + 0.55 * rnd()), sl = 6 + Math.floor(rnd() * 10);
+          for (let k = 0; k < w && i + k <= N; k++) { const e = Math.min(1, k / sl, (w - k) / sl); ys[i + k] = base - h * (e < 1 ? e * e * (3 - 2 * e) : 1) - (k % 7 === 0 ? 1 : 0); } i += w; } ys[N] = ys[0];
+        x.beginPath(); x.moveTo(0, H2); for (let j = 0; j <= N; j++) x.lineTo(j / N * W2, ys[j]); x.lineTo(W2, H2); x.closePath(); x.fillStyle = col; x.fill();
+        x.save(); x.clip(); for (let j = 0; j < N; j++) { const top = ys[j], xx = j / N * W2; x.fillStyle = snow; x.fillRect(xx, top, W2 / N + 1, 3);
+          for (let b = 1; b < 5; b++) { x.fillStyle = b % 2 ? "rgba(214,226,246,0.35)" : "rgba(20,26,44,0.25)"; x.fillRect(xx, top + b * (base - top) / 5, W2 / N + 1, 2); } } x.restore(); };
+      plat(HY - 2, 64, "#3a4a70", "rgba(226,234,250,0.95)", 1); plat(HY + 2, 40, "#2c3a5c", "rgba(206,218,240,0.9)", 2); plat(HY + 6, 20, "#202a44", "rgba(180,194,222,0.8)", 3);
+      const ice = x.createLinearGradient(0, HY, 0, H2); ice.addColorStop(0, "#8aa2c8"); ice.addColorStop(1, "#4a5e86"); x.fillStyle = ice; x.fillRect(0, HY + 6, W2, H2 - HY - 6);
+      for (const ox of [0, W2, -W2]) { const rg = x.createRadialGradient(MX + ox, HY + 8, 4, MX + ox, HY + 8, 260); rg.addColorStop(0, "rgba(236,242,255,0.7)"); rg.addColorStop(1, "rgba(236,242,255,0)"); x.fillStyle = rg; x.fillRect(MX + ox - 260, HY + 6, 520, 60); }
+      const hz = x.createLinearGradient(0, HY - 50, 0, HY + 8); hz.addColorStop(0, "rgba(90,110,160,0)"); hz.addColorStop(1, "rgba(90,110,160,0.35)"); x.fillStyle = hz; x.fillRect(0, HY - 50, W2, 58);
+      const N = 1200, sp = new Float32Array(N * 3), sc = new Float32Array(N * 3), maz = Math.PI;
+      for (let i = 0; i < N; i++) { let az = rnd() * 6.2832, el = Math.asin(0.15 + 0.85 * rnd()); const b = 0.35 + 0.65 * Math.pow(rnd(), 2);
+        sp[i * 3] = 500 * Math.cos(el) * Math.sin(az); sp[i * 3 + 1] = 500 * Math.sin(el); sp[i * 3 + 2] = 500 * Math.cos(el) * Math.cos(az); const dm = Math.abs(((az - maz + 9.42) % 6.2832) - 3.14); const f = dm < 0.5 && el < 0.7 ? 0.35 : 1; sc[i * 3] = b * 0.92 * f; sc[i * 3 + 1] = b * 0.95 * f; sc[i * 3 + 2] = b * f; }
+      const sg = new T3.BufferGeometry(); sg.setAttribute("position", new T3.BufferAttribute(sp, 3)); sg.setAttribute("color", new T3.BufferAttribute(sc, 3));
+      const st = new T3.Points(sg, new T3.PointsMaterial({ size: 1.8, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false, transparent: true })); st.renderOrder = -4; g.add(st);
+      const add0 = g.add.bind(g); let na = 0; g.add = o => { na++; if (na > 1 && o.material && o.material.color) { o.material.color.set(TH.veil || 0x9aaad0); o.material.opacity = (o.material.opacity != null ? o.material.opacity : 1) * 0.08; } return add0(o); }; }
+    // LY-END
     const t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; t.wrapS = T3.RepeatWrapping; t.anisotropy = 4;
     const m = new T3.Mesh(new T3.CylinderGeometry(560, 560, 300, 96, 1, true), new T3.MeshBasicMaterial({ map: t, side: T3.BackSide, fog: false, transparent: true, depthWrite: false }));
     m.position.y = 55; g.add(m);
