@@ -1247,10 +1247,11 @@ const DOORS = [
     game: { type: "golfworld", world: "ly1", title: "Minigolf in Longyearbyen", worldTitle: "Longyearbyen", maxOver: 0, theme: { flagFn: "norway" } },
     oldGame: { type: "sneak", intro: "Schleich dich mit den Pfeilen oder per Wischen ins Café. Bei jedem deiner Schritte, auch beim Warten, läuft jeder Eisbär einen Schritt auf seiner Runde weiter. Die Pfotenabdrücke zeigen, wohin. Eisbären sehen zwei Felder weit in ihre Laufrichtung (rot). Stehst du dort, neben ihnen auf ihrem Feld oder läufst du durch sie hindurch, entdecken sie dich. Hinter Felsen, Hütten und Kohlewagen bist du sicher, durch sie hindurch kommt aber niemand." } },
   { day: 22, h: 13, place: "Fernando de Noronha", country: "Brasilien", lat: -3.85, lon: -32.42,
-    x: "Er macht Strandurlaub vor Brasilien! Du siehst ihn mit Bart im Schnorchel am Strand entlanglaufen. Los!",
+    x: "Er macht Strandurlaub vor Brasilien, auf Fernando de Noronha! Vom Buggy-Strand über den Jangada-Hafen und die Gezeitenbecken, an der Delfinbucht entlang, durch Meeresgrotte und Korallenhöhle und über einen Felsbogen führt eine Minigolfbahn bis hinauf zum Morro do Pico. Der Weihnachtsmann wartet schon oben: Auf der Tafel steht sein Spielstand, daneben liegt eine Schokolade für den Sieger. Brauchst du höchstens so viele Schläge wie er, gehört sie dir.",
     fact: "Auf die Inseln dürfen nur wenige Hundert Besucher gleichzeitig, damit die Natur geschützt bleibt.",
-    escape: "Ein Delfinritt, natürlich! Weit draußen siehst du noch seine rote Mütze auf den Wellen tanzen. In der Flaschenpost steckt eine Schokolade mit einem Buchstaben.",
-    game: { type: "steps", steps: [
+    escape: "Dein letzter Ball rollt am Morro do Pico ins Loch. Als du hinunterschaust, reitet er schon auf einem Delfin übers Meer davon. Aber auf der Tafel liegt eine Schokolade mit einem Buchstaben.",
+    game: { type: "golfworld", world: "fn1", title: "Minigolf auf Fernando de Noronha", worldTitle: "Fernando de Noronha", maxOver: 0, theme: { flagFn: "brazil" } },
+    oldGame: { type: "steps", steps: [
       { type: "runner", theme: "beach", seconds: 45, intro: "Vom Strand aus auf den endlosen Steg übers Meer, hinter ihm her! Wische links und rechts, um die Spur zu wechseln. Über Liegestühle springst du (nach oben wischen), unter Volleyballnetzen rutschst du durch (nach unten wischen), Sandburgen musst du ausweichen. Eiswagen weichst du aus, oder du läufst über das Surfbrett aufs Dach. Sammle Schokotaler!" },
       { type: "scramble", word: "DELFINRITT", clue: "In der Flaschenpost steht ein durcheinandergewürfeltes Wort. Es verrät, wie er entkommen ist.", hint: "Er ist auf einem Tier davongeschwommen, das jeden Morgen in die Bucht springt." } ] } },
   { day: 23, place: "Ort folgt", country: "Platzhalter · Dein Geburtstag", lat: 53.14, lon: 8.21, special: true, // PLATZHALTER: Ort und Text erst eintragen, wenn Joshua den Ort nennt (29.11.)
@@ -3991,6 +3992,25 @@ function gwStart(area, g, done) {
       const st = new T3.Points(sg, new T3.PointsMaterial({ size: 1.8, sizeAttenuation: false, vertexColors: true, fog: false, depthWrite: false, transparent: true })); st.renderOrder = -4; g.add(st);
       const add0 = g.add.bind(g); let na = 0; g.add = o => { na++; if (na > 1 && o.material && o.material.color) { o.material.color.set(TH.veil || 0x9aaad0); o.material.opacity = (o.material.opacity != null ? o.material.opacity : 1) * 0.08; } return add0(o); }; }
     // LY-END
+    // FN-BEGIN Horizont Noronha (theme.horizon = "noronha", Tür 22 Fernando de Noronha): goldene Stunde kurz vor Sonnenuntergang über dem
+    // Atlantik. Tief stehende Sonne im Westen (u = 0,72 des Bands, u = 0 zeigt nach +z, 0,25 nach Osten) mit breitem Gold- und Pfirsichhof,
+    // goldener Lichtweg auf dem Meer, das Meer von Türkis am Fuß zu Tiefblau zur Kimm, ferne dunkle Vulkaninselchen (Felsnadeln, flache
+    // Kuppen mit grünem Saum), ein Segel; die Haufenwolken (die nächsten Objekte in g nach dem Band) werden zu warm angestrahlten Abendwolken.
+    if (TH.horizon === "noronha") { x.clearRect(0, 0, W2, H2); const HY = 352, SX = 0.72 * W2;
+      for (const ox of [0, W2, -W2]) { x.save(); x.translate(SX + ox, HY - 10); x.scale(1, 0.3); const gl = x.createRadialGradient(0, 0, 0, 0, 0, 1700);
+        gl.addColorStop(0, "rgba(255,226,140,0.95)"); gl.addColorStop(0.25, "rgba(255,186,120,0.6)"); gl.addColorStop(0.6, "rgba(255,170,150,0.25)"); gl.addColorStop(1, "rgba(255,160,160,0)"); x.fillStyle = gl; x.fillRect(-1700, -1700, 3400, 3400); x.restore();
+        x.fillStyle = "rgba(255,244,206,0.97)"; x.beginPath(); x.arc(SX + ox, HY - 40, 24, 0, 2 * Math.PI); x.fill(); }
+      const sea = x.createLinearGradient(0, HY, 0, H2); sea.addColorStop(0, "#3d6f9a"); sea.addColorStop(0.35, "#2f8cb0"); sea.addColorStop(1, "#2fb4c2"); x.fillStyle = sea; x.fillRect(0, HY, W2, H2 - HY);
+      for (const ox of [0, W2, -W2]) { const rg = x.createRadialGradient(SX + ox, HY + 4, 4, SX + ox, HY + 4, 420); rg.addColorStop(0, "rgba(255,222,150,0.75)"); rg.addColorStop(1, "rgba(255,222,150,0)"); x.fillStyle = rg; x.fillRect(SX + ox - 420, HY, 840, 120);
+        for (let i = 0; i < 120; i++) { const sy = HY + 2 + Math.pow(rnd(), 1.6) * 110, sw = (14 + rnd() * 50) * (1 - (sy - HY) / 160); x.fillStyle = "rgba(255,236,180," + (0.25 + 0.5 * rnd()).toFixed(2) + ")"; x.fillRect(SX + ox - sw / 2 + (rnd() - 0.5) * 70, sy, sw, 1.4); } }
+      const isle = (cx, wd, ht, peak, col) => { for (const ox of [0, -W2, W2]) { const c0 = cx + ox; if (c0 + wd < 0 || c0 - wd > W2) continue; x.fillStyle = col; x.beginPath(); x.moveTo(c0 - wd, HY + 1);
+          for (let i = 0; i <= 32; i++) { const u = i / 32, s = Math.sin(u * Math.PI), pk = peak ? Math.exp(-Math.pow((u - 0.55) / 0.08, 2)) * peak : 0; x.lineTo(c0 - wd + u * 2 * wd, HY + 1 - ht * Math.pow(s, 0.7) * (0.8 + 0.2 * Math.sin(u * 11 + cx)) - pk); } x.closePath(); x.fill();
+          x.fillStyle = "rgba(255,214,160,0.55)"; x.fillRect(c0 - wd * 0.9, HY - 1, wd * 1.8, 2); } };
+      [[240, 70, 14, 0], [520, 30, 8, 18], [1180, 120, 24, 0], [1400, 46, 10, 30], [2050, 60, 12, 0], [2420, 90, 18, 36], [2640, 28, 9, 0], [3420, 40, 10, 22], [3800, 90, 16, 0]].forEach(([cx, wd, ht, pk], i) => isle(cx, wd, ht, pk, i % 2 ? "#4f5a66" : "#5d6470"));
+      x.fillStyle = "#fff6e6"; x.beginPath(); x.moveTo(1660, HY - 2); x.lineTo(1660, HY - 24); x.lineTo(1675, HY - 4); x.closePath(); x.fill(); x.fillStyle = "#6a5a50"; x.fillRect(1652, HY - 3, 28, 3);
+      const hz = x.createLinearGradient(0, HY - 90, 0, HY + 6); hz.addColorStop(0, "rgba(255,200,170,0)"); hz.addColorStop(1, "rgba(255,206,170,0.45)"); x.fillStyle = hz; x.fillRect(0, HY - 90, W2, 96);
+      const add0 = g.add.bind(g); let na = 0; g.add = o => { na++; if (na > 1 && o.material && o.material.color) { o.material.color.set(TH.veil || 0xffd6b8); o.material.opacity = (o.material.opacity != null ? o.material.opacity : 1) * 0.75; } return add0(o); }; }
+    // FN-END
     const t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; t.wrapS = T3.RepeatWrapping; t.anisotropy = 4;
     const m = new T3.Mesh(new T3.CylinderGeometry(560, 560, 300, 96, 1, true), new T3.MeshBasicMaterial({ map: t, side: T3.BackSide, fog: false, transparent: true, depthWrite: false }));
     m.position.y = 55; g.add(m);
@@ -4306,6 +4326,20 @@ function gwStart(area, g, done) {
     x.fillStyle = "#ffffff"; const gx = cw / 12, gy = ch / 10, rs = Math.min(gx, gy) * 0.62;
     for (let r = 0; r < 9; r++) { const n = r % 2 ? 5 : 6; for (let k = 0; k < n; k++) star(gx * (1 + 2 * k + (r % 2)), gy * (1 + r), rs); } };
   // BO-END
+  // FN-BEGIN Flagge von Brasilien (theme.flagFn = "brazil", Tür 22): grünes Feld (#009C3B), gelbe Raute (#FFDF00) mit 1,7/10 Abstand zu
+  // den Rändern links/rechts und oben/unten, blaue Himmelskugel (#002776, Radius 3,5/20 der Höhe x 2) in der Mitte, weißes Band als
+  // leicht gebogener Streifen quer durch die Kugel (Schrift weggelassen), weiße Sterne als kleine Punkte/Sterne in der Kugel.
+  if (typeof FLAG !== "undefined" && !FLAG.brazil) FLAG.brazil = (x, w, h) => {
+    x.fillStyle = "#009c3b"; x.fillRect(0, 0, w, h);
+    const mx = 0.085 * w, my = 0.12 * h; x.fillStyle = "#ffdf00"; x.beginPath(); x.moveTo(mx, h / 2); x.lineTo(w / 2, my); x.lineTo(w - mx, h / 2); x.lineTo(w / 2, h - my); x.closePath(); x.fill();
+    const cx = w / 2, cy = h / 2, R = 0.35 * h; x.fillStyle = "#002776"; x.beginPath(); x.arc(cx, cy, R, 0, 2 * Math.PI); x.fill();
+    x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 2 * Math.PI); x.clip(); x.strokeStyle = "#ffffff"; x.lineWidth = 0.09 * R;
+    x.beginPath(); x.arc(cx - 0.35 * R, cy + 2.2 * R, 2.45 * R, -Math.PI * 0.72, -Math.PI * 0.2); x.stroke();
+    x.strokeStyle = "rgba(0,156,59,0.9)"; x.lineWidth = 0.012 * R; x.beginPath(); x.arc(cx - 0.35 * R, cy + 2.2 * R, 2.45 * R, -Math.PI * 0.68, -Math.PI * 0.24); x.stroke();
+    const star = (sx, sy, r) => { x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * 0.42 : r; x.lineTo(sx + q * Math.cos(a), sy + q * Math.sin(a)); } x.closePath(); x.fill(); };
+    x.fillStyle = "#ffffff"; [[0.0, 0.45, 0.07], [-0.45, 0.35, 0.05], [0.42, 0.3, 0.05], [-0.25, 0.62, 0.045], [0.22, 0.65, 0.045], [-0.6, 0.05, 0.04], [0.55, 0.0, 0.04], [0.05, 0.2, 0.04], [0.3, -0.45, 0.06]].forEach(([dx, dy, r]) => star(cx + dx * R, cy + dy * R, r * R));
+    x.restore(); };
+  // FN-END
   // AA-BEGIN Flagge von Äthiopien (theme.flagFn = "ethiopia"): drei waagerechte Streifen Grün, Gelb, Rot, in der Mitte eine blaue
   // Scheibe mit gelbem Pentagramm (Linienstern) und fünf gelben Strahlen zwischen den Zacken (Seitenverhältnis 2:1).
   if (typeof FLAG !== "undefined" && !FLAG.ethiopia) FLAG.ethiopia = (x, w, h) => { const s = h / 3;
